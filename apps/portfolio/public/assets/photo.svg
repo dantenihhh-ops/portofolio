@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+  <rect width="400" height="500" fill="#1F1F1F"/>
+  <rect x="24" y="24" width="352" height="452" rx="40" fill="#2A2A2A"/>
+  <path d="M200 112 C154 112 122 148 122 198 C122 246 154 282 200 282 C246 282 278 246 278 198 C278 148 246 112 200 112 Z" fill="#D9D4CC"/>
+  <path d="M116 184 C118 128 156 96 202 96 C248 96 284 128 286 184 C270 156 242 142 200 142 C158 142 130 156 116 184 Z" fill="#141414"/>
+  <path d="M76 476 C80 374 132 324 200 324 C268 324 320 374 324 476 Z" fill="#141414"/>
+  <path d="M168 324 L200 388 L232 324 Z" fill="#F5F5F5"/>
+  <rect x="188" y="348" width="24" height="62" rx="6" fill="#960F14"/>
+  <rect x="44" y="424" width="144" height="32" rx="10" fill="#141414"/>
+  <text x="60" y="445" font-family="monospace" font-size="13" font-weight="700" fill="#F5F5F5" letter-spacing="1.5">FOTO PROFIL</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+  <rect width="400" height="500" fill="#F5F1EB"/>
+  <path d="M58 498 L92 318 L200 364 L308 318 L342 498 Z" fill="#63320D"/>
+  <path d="M92 318 L178 364 L144 498 L58 498 Z" fill="#4A2408"/>
+  <path d="M308 318 L222 364 L256 498 L342 498 Z" fill="#4A2408"/>
+  <path d="M150 322 L200 416 L250 322 Z" fill="#141414"/>
+  <ellipse cx="200" cy="212" rx="76" ry="102" fill="#FFFFFF" stroke="#141414" stroke-width="5"/>
+  <path d="M200 128 L174 142 L182 162 L160 172 L166 194 L188 186 L194 212 L170 226 L162 252 L184 260 L192 284 L200 296 L208 284 L216 260 L238 252 L230 226 L206 212 L212 186 L234 194 L240 172 L218 162 L226 142 Z" fill="#141414"/>
+  <path d="M144 192 L156 184 L162 204 L148 214 Z" fill="#141414"/>
+  <path d="M256 192 L244 184 L238 204 L252 214 Z" fill="#141414"/>
+  <path d="M150 264 L164 256 L170 274 L154 280 Z" fill="#141414"/>
+  <path d="M250 264 L236 256 L230 274 L246 280 Z" fill="#141414"/>
+  <path d="M88 142 C136 122 264 122 312 142 L292 158 C246 144 154 144 108 158 Z" fill="#2E1605"/>
+  <path d="M126 138 L142 74 C166 64 234 64 258 74 L274 138 Z" fill="#63320D"/>
+  <rect x="131" y="118" width="138" height="16" fill="#141414"/>
+  <rect x="38" y="428" width="138" height="32" rx="10" fill="#141414"/>
+  <text x="54" y="449" font-family="monospace" font-size="13" font-weight="700" fill="#FFFFFF" letter-spacing="2">RORSCHACH</text>
+</svg>

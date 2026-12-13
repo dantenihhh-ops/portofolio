@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+  <rect width="400" height="500" fill="#0F0F0F"/>
+  <path d="M50 500 L86 322 L200 356 L314 322 L350 500 Z" fill="#2B1C14"/>
+  <path d="M124 334 L200 368 L276 334 L264 500 L136 500 Z" fill="#1A1A1A"/>
+  <path d="M162 390 L200 416 L238 390 L226 426 L200 444 L174 426 Z" fill="#960F14"/>
+  <path d="M118 204 C118 124 152 84 200 84 C248 84 282 124 282 204 C282 268 250 326 200 338 C150 326 118 268 118 204 Z" fill="#960F14"/>
+  <path d="M200 84 C248 84 282 124 282 204 C282 268 250 326 200 338 Z" fill="#780B10"/>
+  <path d="M140 198 L188 214 L182 228 L142 214 Z" fill="#F5F5F5"/>
+  <path d="M260 198 L212 214 L218 228 L258 214 Z" fill="#F5F5F5"/>
+  <path d="M132 184 L194 206 L194 214 L134 196 Z" fill="#0F0F0F"/>
+  <path d="M268 184 L206 206 L206 214 L266 196 Z" fill="#0F0F0F"/>
+  <path d="M162 280 L200 294 L238 280 L232 292 L200 306 L168 292 Z" fill="#0F0F0F"/>
+  <path d="M196 90 L204 90 L202 182 L198 182 Z" fill="#C42329"/>
+  <rect x="38" y="428" width="124" height="32" rx="10" fill="#960F14"/>
+  <text x="54" y="449" font-family="monospace" font-size="13" font-weight="700" fill="#F5F5F5" letter-spacing="2">RED HOOD</text>
+</svg>

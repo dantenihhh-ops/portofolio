@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --bg: #0f0f0f;
+  --surface: #1a1a1a;
+  --surface-2: #141414;
+  --surface-3: #242424;
+  --text: #f5f5f5;
+  --muted: #a3a3a3;
+  --accent: #960f14;
+  --accent-bright: #c42329;
+  --accent-fg: #ffffff;
+  --line: #333333;
+  --ink: #f5f5f5;
+  --ink-fg: #0f0f0f;
+  --delta-up-bg: #173322;
+  --delta-up-fg: #7ce8a5;
+  --delta-down-bg: #3b1315;
+  --delta-down-fg: #ff9c9f;
+  --modal-backdrop: #0a0a0a;
+}
+
+[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #f5f1eb;
+  --surface-2: #ebe3d7;
+  --surface-3: #dfd3c3;
+  --text: #2e1605;
+  --muted: #593418;
+  --accent: #63320d;
+  --accent-bright: #4a2408;
+  --accent-fg: #ffffff;
+  --line: #c9b9a6;
+  --ink: #141414;
+  --ink-fg: #ffffff;
+  --delta-up-bg: #1e422b;
+  --delta-up-fg: #ffffff;
+  --delta-down-bg: #7a1c1c;
+  --delta-down-fg: #ffffff;
+  --modal-backdrop: #0a0a0a;
+}
+
+:root {
+  --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
+  --font-hand: "Caveat", cursive;
+  --font-body: "Poppins", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+}
+
+.heading-tight {
+  letter-spacing: -0.03em;
+}
+
+.shape-editorial {
+  border-radius: 100px 20px 100px 20px;
+}
+
+.shape-card {
+  border-radius: 28px 18px 28px 18px;
+}
+
+.shape-card-alt {
+  border-radius: 18px 32px 18px 32px;
+}
+
+.shape-pill {
+  border-radius: 9999px;
+}
+
+.shape-btn {
+  border-radius: 18px 8px 18px 8px;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee-paused {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track {
+    animation: none;
+  }
+}
