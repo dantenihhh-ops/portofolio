@@ -16,9 +16,9 @@ import {
  * Cukup ganti path di sini jika foto asli (misal /assets/photo.png) sudah tersedia.
  */
 export const PHOTO_CONFIG = {
-  defaultPhoto: "/assets/photo.svg",
-  lightAlterEgo: "/assets/rorschach.svg",
-  darkAlterEgo: "/assets/redhood.svg",
+  defaultPhoto: "/assets/photo.jpg",
+  lightAlterEgo: "/assets/rorschach.jpg",
+  darkAlterEgo: "/assets/redhood.jpg",
 } as const;
 
 /**
