@@ -1,0 +1,15 @@
+{
+  "name": "portofolio-ecosystem",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:portfolio": "npm run dev -w @eco/portfolio",
+    "dev:learn": "npm run dev -w @eco/learn",
+    "build:portfolio": "npm run build -w @eco/portfolio",
+    "build:learn": "npm run build -w @eco/learn",
+    "build": "npm run build -w @eco/portfolio && npm run build -w @eco/learn"
+  }
+}
