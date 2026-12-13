@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/* Palet "Vibrant Cobalt & Sunburst" — 100% warna solid, tanpa gradasi, tanpa transparansi. */
+:root,
+[data-theme="dark"] {
+  --bg: #111318;
+  --surface: #1a1d24;
+  --panel: #232832;
+  --panel-strong: #2c3240;
+  --terminal: #0a0a0a;
+  --text: #f5f7fa;
+  --muted: #9aa3b2;
+  --line: #2c3240;
+  --cobalt-soft: #1c2a4a;
+  --amber-soft: #3a2c12;
+  --emerald-soft: #12332a;
+  --coral-soft: #3d1d24;
+  --heat-0: #232832;
+  --heat-1: #1f3566;
+  --heat-2: #24499a;
+  --heat-3: #2a5cc8;
+  --heat-4: #2f6fed;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #f3f6fa;
+  --panel: #e8eef6;
+  --panel-strong: #dce3ec;
+  --terminal: #0a0a0a;
+  --text: #111827;
+  --muted: #5b6475;
+  --line: #dce3ec;
+  --cobalt-soft: #dde8fd;
+  --amber-soft: #fbedd3;
+  --emerald-soft: #d8f1e6;
+  --coral-soft: #fadde0;
+  --heat-0: #e8eef6;
+  --heat-1: #c4d6fa;
+  --heat-2: #8fb0f5;
+  --heat-3: #5a8ef1;
+  --heat-4: #2f6fed;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-panel-strong: var(--panel-strong);
+  --color-terminal: var(--terminal);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-cobalt: #2f6fed;
+  --color-cobalt-dark: #2563eb;
+  --color-cobalt-soft: var(--cobalt-soft);
+  --color-amber: #e59a18;
+  --color-amber-dark: #c98410;
+  --color-amber-soft: var(--amber-soft);
+  --color-emerald: #1f9d68;
+  --color-emerald-dark: #188555;
+  --color-emerald-soft: var(--emerald-soft);
+  --color-coral: #e04f5f;
+  --color-coral-dark: #c63d4d;
+  --color-coral-soft: var(--coral-soft);
+  --color-heat-0: var(--heat-0);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+  --color-term-text: #d7dde8;
+  --color-term-green: #4ec98f;
+  --color-term-amber: #f0b44c;
+
+  --font-sans: "Poppins", "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "Poppins", sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", monospace;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+::selection {
+  background: #2f6fed;
+  color: #ffffff;
+}
+
+*:focus-visible {
+  outline: 2px solid #2f6fed;
+  outline-offset: 2px;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-strong) var(--surface);
+}
+
+input[type="range"] {
+  accent-color: #2f6fed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
