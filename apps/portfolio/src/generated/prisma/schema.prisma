@@ -9,15 +9,17 @@ datasource db {
 }
 
 model Profile {
-  id             Int      @id @default(1)
-  name           String
-  githubUsername String
-  major          String
-  campus         String
-  bio            String
-  status         String
-  photoUrl       String?
-  lastUpdatedAt  DateTime @default(now())
+  id                 Int      @id @default(1)
+  name               String
+  githubUsername     String
+  major              String
+  campus             String
+  bio                String
+  status             String
+  photoUrl           String?
+  lightAlterPhotoUrl String?
+  darkAlterPhotoUrl  String?
+  lastUpdatedAt      DateTime @default(now())
 }
 
 model PrivateCv {

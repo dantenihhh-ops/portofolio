@@ -4,6 +4,24 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getRecentSyncLogs, syncProfileToPortfolio, syncSkillsToPortfolio } from "@/lib/sync";
 
+const MAX_PHOTO_LEN = 1_500_000;
+
+const photoFieldSchema = z
+  .string()
+  .max(MAX_PHOTO_LEN, "Ukuran foto melebihi batas")
+  .refine(
+    (v) =>
+      v.startsWith("data:image/jpeg;base64,") ||
+      v.startsWith("data:image/jpg;base64,") ||
+      v.startsWith("data:image/png;base64,") ||
+      v.startsWith("data:image/webp;base64,") ||
+      /^https?:\/\//i.test(v) ||
+      v.startsWith("/"),
+    "Format foto harus JPG, PNG, atau WebP",
+  )
+  .nullable()
+  .optional();
+
 const UpdateProfileSchema = z.object({
   name: z.string().trim().min(1, "Nama lengkap wajib diisi"),
   githubUsername: z.string().trim().default(""),
@@ -11,6 +29,9 @@ const UpdateProfileSchema = z.object({
   campus: z.string().trim().default(""),
   bio: z.string().default(""),
   status: z.string().default(""),
+  photoUrl: photoFieldSchema,
+  lightAlterPhotoUrl: photoFieldSchema,
+  darkAlterPhotoUrl: photoFieldSchema,
   birthDate: z.string().default(""),
   phone: z.string().default(""),
   address: z.string().default(""),
@@ -47,6 +68,9 @@ export async function PUT(req: Request) {
         phone: d.phone,
         address: d.address,
         personalEmail: d.personalEmail,
+        ...(d.photoUrl !== undefined ? { photoUrl: d.photoUrl } : {}),
+        ...(d.lightAlterPhotoUrl !== undefined ? { lightAlterPhotoUrl: d.lightAlterPhotoUrl } : {}),
+        ...(d.darkAlterPhotoUrl !== undefined ? { darkAlterPhotoUrl: d.darkAlterPhotoUrl } : {}),
         ...(cvAccessCodeHash ? { cvAccessCodeHash } : {}),
       },
     });
@@ -63,7 +87,9 @@ export async function PUT(req: Request) {
         campus: updated.campus,
         bio: updated.bio,
         status: updated.status,
-        photoUrl: null,
+        photoUrl: updated.photoUrl ?? null,
+        lightAlterPhotoUrl: updated.lightAlterPhotoUrl ?? null,
+        darkAlterPhotoUrl: updated.darkAlterPhotoUrl ?? null,
         lastUpdatedAt: (updated.lastSyncedAt ?? updated.updatedAt).toISOString(),
       },
       privateCv: {

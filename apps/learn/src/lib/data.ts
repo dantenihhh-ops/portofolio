@@ -68,6 +68,8 @@ export function serializeMateri(
     level: string;
     showOnPortfolio: boolean;
     weakPointsJson: string;
+    nextReviewAt?: Date | null;
+    reviewIntervalDays?: number;
     order: number;
     updatedAt: Date;
   },
@@ -85,6 +87,8 @@ export function serializeMateri(
     level: normalizeLevel(row.level),
     showInPortfolio: row.showOnPortfolio,
     weakPoints: safeJsonParse<string[]>(row.weakPointsJson, []),
+    nextReviewAt: row.nextReviewAt ? row.nextReviewAt.toISOString() : null,
+    reviewIntervalDays: row.reviewIntervalDays ?? 3,
     order: row.order,
     updatedAt: row.updatedAt.toISOString(),
     tone: toneForMateriSlug(row.slug, index),
@@ -98,7 +102,7 @@ export async function getMateri(): Promise<Materi[]> {
   return rows.map((r, i) => serializeMateri(r, i));
 }
 
-export async function getSessions(limit = 10): Promise<StudySession[]> {
+export async function getSessions(limit = 50): Promise<StudySession[]> {
   const rows = await prisma.studySession.findMany({
     include: { materi: { select: { name: true } } },
     orderBy: { createdAt: "desc" },
@@ -108,6 +112,7 @@ export async function getSessions(limit = 10): Promise<StudySession[]> {
     id: r.id,
     materiId: r.materiId,
     materiName: r.materi.name,
+    videoUrl: r.videoUrl,
     videoTitle: r.videoTitle,
     platform:
       r.platform.toLowerCase() === "instagram"
@@ -319,7 +324,9 @@ export async function getProfile(): Promise<PublicProfile> {
     campus: owner.campus,
     bio: owner.bio,
     status: owner.status,
-    photoUrl: null,
+    photoUrl: owner.photoUrl ?? null,
+    lightAlterPhotoUrl: owner.lightAlterPhotoUrl ?? null,
+    darkAlterPhotoUrl: owner.darkAlterPhotoUrl ?? null,
     lastUpdatedAt: (owner.lastSyncedAt ?? owner.updatedAt).toISOString(),
   };
 }

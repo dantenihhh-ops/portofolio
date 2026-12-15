@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import { UjiView } from "@/components/uji-view";
-import { getEvaluation, getExamPackage, getTutorGreeting } from "@/lib/data";
+import { getEvaluation, getExamPackage, getSessions, getTutorGreeting } from "@/lib/data";
 
 export default async function UjiPage() {
-  const [exam, evaluation, initialChat] = await Promise.all([
+  const [exam, evaluation, initialChat, sessions] = await Promise.all([
     getExamPackage("", "auto"),
     getEvaluation(),
     getTutorGreeting(),
+    getSessions(100),
   ]);
 
   return (
@@ -17,7 +18,7 @@ export default async function UjiPage() {
         </div>
       }
     >
-      <UjiView exam={exam} evaluation={evaluation} initialChat={initialChat} />
+      <UjiView exam={exam} evaluation={evaluation} initialChat={initialChat} initialSessions={sessions} />
     </Suspense>
   );
 }

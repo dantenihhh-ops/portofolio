@@ -6,12 +6,19 @@ import { useTheme } from "./ThemeProvider";
 
 interface InteractivePhotoProps {
   photoUrl: string | null;
+  lightAlterPhotoUrl?: string | null;
+  darkAlterPhotoUrl?: string | null;
   name: string;
 }
 
 const SPOTLIGHT_RADIUS = 92;
 
-export function InteractivePhoto({ photoUrl, name }: InteractivePhotoProps) {
+export function InteractivePhoto({
+  photoUrl,
+  lightAlterPhotoUrl,
+  darkAlterPhotoUrl,
+  name,
+}: InteractivePhotoProps) {
   const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const lastTapRef = useRef<number>(0);
@@ -20,9 +27,11 @@ export function InteractivePhoto({ photoUrl, name }: InteractivePhotoProps) {
   const [transformed, setTransformed] = useState(false);
   const [coords, setCoords] = useState({ x: 180, y: 220 });
 
-  const baseSrc = photoUrl ?? PHOTO_CONFIG.defaultPhoto;
+  const baseSrc = photoUrl || PHOTO_CONFIG.defaultPhoto;
   const alterSrc =
-    theme === "light" ? PHOTO_CONFIG.lightAlterEgo : PHOTO_CONFIG.darkAlterEgo;
+    theme === "light"
+      ? lightAlterPhotoUrl || PHOTO_CONFIG.lightAlterEgo
+      : darkAlterPhotoUrl || PHOTO_CONFIG.darkAlterEgo;
   const alterLabel = theme === "light" ? "Rorschach" : "Red Hood";
 
   const updateCoords = (e: PointerEvent<HTMLDivElement>) => {

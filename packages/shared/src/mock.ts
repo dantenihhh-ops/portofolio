@@ -16,6 +16,8 @@ export const mockProfile: PublicProfile = {
   bio: "Saya mendalami rekayasa perangkat lunak dan sistem yang terukur. Setiap skill di halaman ini diuji ulang oleh AI dari video yang saya pelajari, jadi angkanya bisa naik dan turun.",
   status: "Terbuka untuk magang 2027",
   photoUrl: null,
+  lightAlterPhotoUrl: null,
+  darkAlterPhotoUrl: null,
   lastUpdatedAt: "2026-12-10T00:39:00+07:00",
 };
 

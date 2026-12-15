@@ -1345,6 +1345,8 @@ export namespace Prisma {
     bio: string | null
     status: string | null
     photoUrl: string | null
+    lightAlterPhotoUrl: string | null
+    darkAlterPhotoUrl: string | null
     lastUpdatedAt: Date | null
   }
 
@@ -1357,6 +1359,8 @@ export namespace Prisma {
     bio: string | null
     status: string | null
     photoUrl: string | null
+    lightAlterPhotoUrl: string | null
+    darkAlterPhotoUrl: string | null
     lastUpdatedAt: Date | null
   }
 
@@ -1369,6 +1373,8 @@ export namespace Prisma {
     bio: number
     status: number
     photoUrl: number
+    lightAlterPhotoUrl: number
+    darkAlterPhotoUrl: number
     lastUpdatedAt: number
     _all: number
   }
@@ -1391,6 +1397,8 @@ export namespace Prisma {
     bio?: true
     status?: true
     photoUrl?: true
+    lightAlterPhotoUrl?: true
+    darkAlterPhotoUrl?: true
     lastUpdatedAt?: true
   }
 
@@ -1403,6 +1411,8 @@ export namespace Prisma {
     bio?: true
     status?: true
     photoUrl?: true
+    lightAlterPhotoUrl?: true
+    darkAlterPhotoUrl?: true
     lastUpdatedAt?: true
   }
 
@@ -1415,6 +1425,8 @@ export namespace Prisma {
     bio?: true
     status?: true
     photoUrl?: true
+    lightAlterPhotoUrl?: true
+    darkAlterPhotoUrl?: true
     lastUpdatedAt?: true
     _all?: true
   }
@@ -1514,6 +1526,8 @@ export namespace Prisma {
     bio: string
     status: string
     photoUrl: string | null
+    lightAlterPhotoUrl: string | null
+    darkAlterPhotoUrl: string | null
     lastUpdatedAt: Date
     _count: ProfileCountAggregateOutputType | null
     _avg: ProfileAvgAggregateOutputType | null
@@ -1545,6 +1559,8 @@ export namespace Prisma {
     bio?: boolean
     status?: boolean
     photoUrl?: boolean
+    lightAlterPhotoUrl?: boolean
+    darkAlterPhotoUrl?: boolean
     lastUpdatedAt?: boolean
   }, ExtArgs["result"]["profile"]>
 
@@ -1557,6 +1573,8 @@ export namespace Prisma {
     bio?: boolean
     status?: boolean
     photoUrl?: boolean
+    lightAlterPhotoUrl?: boolean
+    darkAlterPhotoUrl?: boolean
     lastUpdatedAt?: boolean
   }, ExtArgs["result"]["profile"]>
 
@@ -1569,6 +1587,8 @@ export namespace Prisma {
     bio?: boolean
     status?: boolean
     photoUrl?: boolean
+    lightAlterPhotoUrl?: boolean
+    darkAlterPhotoUrl?: boolean
     lastUpdatedAt?: boolean
   }, ExtArgs["result"]["profile"]>
 
@@ -1581,10 +1601,12 @@ export namespace Prisma {
     bio?: boolean
     status?: boolean
     photoUrl?: boolean
+    lightAlterPhotoUrl?: boolean
+    darkAlterPhotoUrl?: boolean
     lastUpdatedAt?: boolean
   }
 
-  export type ProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "githubUsername" | "major" | "campus" | "bio" | "status" | "photoUrl" | "lastUpdatedAt", ExtArgs["result"]["profile"]>
+  export type ProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "githubUsername" | "major" | "campus" | "bio" | "status" | "photoUrl" | "lightAlterPhotoUrl" | "darkAlterPhotoUrl" | "lastUpdatedAt", ExtArgs["result"]["profile"]>
 
   export type $ProfilePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Profile"
@@ -1598,6 +1620,8 @@ export namespace Prisma {
       bio: string
       status: string
       photoUrl: string | null
+      lightAlterPhotoUrl: string | null
+      darkAlterPhotoUrl: string | null
       lastUpdatedAt: Date
     }, ExtArgs["result"]["profile"]>
     composites: {}
@@ -2030,6 +2054,8 @@ export namespace Prisma {
     readonly bio: FieldRef<"Profile", 'String'>
     readonly status: FieldRef<"Profile", 'String'>
     readonly photoUrl: FieldRef<"Profile", 'String'>
+    readonly lightAlterPhotoUrl: FieldRef<"Profile", 'String'>
+    readonly darkAlterPhotoUrl: FieldRef<"Profile", 'String'>
     readonly lastUpdatedAt: FieldRef<"Profile", 'DateTime'>
   }
     
@@ -7761,6 +7787,8 @@ export namespace Prisma {
     bio: 'bio',
     status: 'status',
     photoUrl: 'photoUrl',
+    lightAlterPhotoUrl: 'lightAlterPhotoUrl',
+    darkAlterPhotoUrl: 'darkAlterPhotoUrl',
     lastUpdatedAt: 'lastUpdatedAt'
   };
 
@@ -7901,6 +7929,8 @@ export namespace Prisma {
     bio?: StringFilter<"Profile"> | string
     status?: StringFilter<"Profile"> | string
     photoUrl?: StringNullableFilter<"Profile"> | string | null
+    lightAlterPhotoUrl?: StringNullableFilter<"Profile"> | string | null
+    darkAlterPhotoUrl?: StringNullableFilter<"Profile"> | string | null
     lastUpdatedAt?: DateTimeFilter<"Profile"> | Date | string
   }
 
@@ -7913,6 +7943,8 @@ export namespace Prisma {
     bio?: SortOrder
     status?: SortOrder
     photoUrl?: SortOrderInput | SortOrder
+    lightAlterPhotoUrl?: SortOrderInput | SortOrder
+    darkAlterPhotoUrl?: SortOrderInput | SortOrder
     lastUpdatedAt?: SortOrder
   }
 
@@ -7928,6 +7960,8 @@ export namespace Prisma {
     bio?: StringFilter<"Profile"> | string
     status?: StringFilter<"Profile"> | string
     photoUrl?: StringNullableFilter<"Profile"> | string | null
+    lightAlterPhotoUrl?: StringNullableFilter<"Profile"> | string | null
+    darkAlterPhotoUrl?: StringNullableFilter<"Profile"> | string | null
     lastUpdatedAt?: DateTimeFilter<"Profile"> | Date | string
   }, "id">
 
@@ -7940,6 +7974,8 @@ export namespace Prisma {
     bio?: SortOrder
     status?: SortOrder
     photoUrl?: SortOrderInput | SortOrder
+    lightAlterPhotoUrl?: SortOrderInput | SortOrder
+    darkAlterPhotoUrl?: SortOrderInput | SortOrder
     lastUpdatedAt?: SortOrder
     _count?: ProfileCountOrderByAggregateInput
     _avg?: ProfileAvgOrderByAggregateInput
@@ -7960,6 +7996,8 @@ export namespace Prisma {
     bio?: StringWithAggregatesFilter<"Profile"> | string
     status?: StringWithAggregatesFilter<"Profile"> | string
     photoUrl?: StringNullableWithAggregatesFilter<"Profile"> | string | null
+    lightAlterPhotoUrl?: StringNullableWithAggregatesFilter<"Profile"> | string | null
+    darkAlterPhotoUrl?: StringNullableWithAggregatesFilter<"Profile"> | string | null
     lastUpdatedAt?: DateTimeWithAggregatesFilter<"Profile"> | Date | string
   }
 
@@ -8317,6 +8355,8 @@ export namespace Prisma {
     bio: string
     status: string
     photoUrl?: string | null
+    lightAlterPhotoUrl?: string | null
+    darkAlterPhotoUrl?: string | null
     lastUpdatedAt?: Date | string
   }
 
@@ -8329,6 +8369,8 @@ export namespace Prisma {
     bio: string
     status: string
     photoUrl?: string | null
+    lightAlterPhotoUrl?: string | null
+    darkAlterPhotoUrl?: string | null
     lastUpdatedAt?: Date | string
   }
 
@@ -8341,6 +8383,8 @@ export namespace Prisma {
     bio?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     photoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    lightAlterPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    darkAlterPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     lastUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -8353,6 +8397,8 @@ export namespace Prisma {
     bio?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     photoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    lightAlterPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    darkAlterPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     lastUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -8365,6 +8411,8 @@ export namespace Prisma {
     bio: string
     status: string
     photoUrl?: string | null
+    lightAlterPhotoUrl?: string | null
+    darkAlterPhotoUrl?: string | null
     lastUpdatedAt?: Date | string
   }
 
@@ -8377,6 +8425,8 @@ export namespace Prisma {
     bio?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     photoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    lightAlterPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    darkAlterPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     lastUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -8389,6 +8439,8 @@ export namespace Prisma {
     bio?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     photoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    lightAlterPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    darkAlterPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     lastUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -8841,6 +8893,8 @@ export namespace Prisma {
     bio?: SortOrder
     status?: SortOrder
     photoUrl?: SortOrder
+    lightAlterPhotoUrl?: SortOrder
+    darkAlterPhotoUrl?: SortOrder
     lastUpdatedAt?: SortOrder
   }
 
@@ -8857,6 +8911,8 @@ export namespace Prisma {
     bio?: SortOrder
     status?: SortOrder
     photoUrl?: SortOrder
+    lightAlterPhotoUrl?: SortOrder
+    darkAlterPhotoUrl?: SortOrder
     lastUpdatedAt?: SortOrder
   }
 
@@ -8869,6 +8925,8 @@ export namespace Prisma {
     bio?: SortOrder
     status?: SortOrder
     photoUrl?: SortOrder
+    lightAlterPhotoUrl?: SortOrder
+    darkAlterPhotoUrl?: SortOrder
     lastUpdatedAt?: SortOrder
   }
 

@@ -63,6 +63,18 @@ export async function POST(req: Request) {
     const newPercent = evaluation.after;
     const newLevel = newPercent >= 75 ? "Lanjut" : newPercent >= 40 ? "Menengah" : "Dasar";
 
+    // Spaced repetition schedule (1 -> 3 -> 7 -> 14 -> 30)
+    const INTERVALS = [1, 3, 7, 14, 30];
+    let nextIntervalDays = 1;
+    if (evaluation.score >= 75) {
+      const current = targetMateri.reviewIntervalDays ?? 3;
+      const nextStep = INTERVALS.find((d) => d > current);
+      nextIntervalDays = nextStep ?? 30;
+    } else {
+      nextIntervalDays = 1;
+    }
+    const nextReviewAt = new Date(Date.now() + nextIntervalDays * 86400000);
+
     // Merge weak points (max 4 item terbaru)
     let existingWeak: string[] = [];
     try {
@@ -95,6 +107,8 @@ export async function POST(req: Request) {
           lastDelta: evaluation.delta,
           level: newLevel,
           weakPointsJson: JSON.stringify(mergedWeak),
+          reviewIntervalDays: nextIntervalDays,
+          nextReviewAt,
         },
       }),
     ]);

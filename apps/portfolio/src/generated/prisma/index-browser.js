@@ -127,6 +127,8 @@ exports.Prisma.ProfileScalarFieldEnum = {
   bio: 'bio',
   status: 'status',
   photoUrl: 'photoUrl',
+  lightAlterPhotoUrl: 'lightAlterPhotoUrl',
+  darkAlterPhotoUrl: 'darkAlterPhotoUrl',
   lastUpdatedAt: 'lastUpdatedAt'
 };
 

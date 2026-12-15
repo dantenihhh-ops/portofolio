@@ -3,7 +3,7 @@ import { getActiveDays, getSessions, getStreak, getWeeklyActivity } from "@/lib/
 
 export default async function DashboardPage() {
   const [sessions, weekly, activeDays, streak] = await Promise.all([
-    getSessions(),
+    getSessions(100),
     getWeeklyActivity(),
     getActiveDays(),
     getStreak(),

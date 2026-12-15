@@ -128,7 +128,12 @@ export function HeroSection({ profile }: HeroSectionProps) {
             transition={{ duration: 0.4, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-20 lg:col-span-5 lg:mt-10 lg:flex lg:justify-end"
           >
-            <InteractivePhoto photoUrl={profile.photoUrl} name={profile.name} />
+            <InteractivePhoto
+              photoUrl={profile.photoUrl}
+              lightAlterPhotoUrl={profile.lightAlterPhotoUrl}
+              darkAlterPhotoUrl={profile.darkAlterPhotoUrl}
+              name={profile.name}
+            />
           </motion.div>
         </div>
       </div>

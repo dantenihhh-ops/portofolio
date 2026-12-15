@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Experience, PublicProfile, SocialLink } from "@eco/shared";
 import {
   IconDownload,
@@ -10,6 +10,7 @@ import {
   IconSync,
   IconTerminal,
   IconTrash,
+  IconUpload,
 } from "@/components/icons";
 import { useMateri } from "@/components/materi-store";
 import {
@@ -36,6 +37,80 @@ interface HubProps {
 }
 
 const EXP_TYPES: Experience["type"][] = ["Magang", "Kerja", "Paruh Waktu", "Freelance", "Organisasi"];
+
+type PhotoSlotKey = "photoUrl" | "lightAlterPhotoUrl" | "darkAlterPhotoUrl";
+
+const PHOTO_SLOTS: {
+  key: PhotoSlotKey;
+  title: string;
+  subtitle: string;
+  defaultLabel: string;
+  badgeText: string;
+  badgeCls: string;
+}[] = [
+  {
+    key: "photoUrl",
+    title: "Foto Utama Anda",
+    subtitle: "Tampil di Hero Portofolio (Light & Dark)",
+    defaultLabel: "Default: /assets/profile.jpg",
+    badgeText: "Utama",
+    badgeCls: "bg-cobalt-soft text-cobalt",
+  },
+  {
+    key: "lightAlterPhotoUrl",
+    title: "Karakter Mode Light — Rorschach",
+    subtitle: "Kartu alter-ego saat Portofolio di mode terang",
+    defaultLabel: "Default: /assets/rorschach.jpg",
+    badgeText: "Light",
+    badgeCls: "bg-amber-soft text-amber",
+  },
+  {
+    key: "darkAlterPhotoUrl",
+    title: "Karakter Mode Dark — Red Hood",
+    subtitle: "Kartu alter-ego saat Portofolio di mode gelap",
+    defaultLabel: "Default: /assets/redhood.jpg",
+    badgeText: "Dark",
+    badgeCls: "bg-coral-soft text-coral",
+  },
+];
+
+function resizeImageToJpegDataUrl(file: File, maxW = 800, maxH = 1066, quality = 0.82): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        let { width, height } = img;
+        const ratio = Math.min(maxW / width, maxH / height, 1);
+        width = Math.max(1, Math.round(width * ratio));
+        height = Math.max(1, Math.round(height * ratio));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error("Canvas tidak tersedia"));
+          return;
+        }
+        ctx.fillStyle = "#111111";
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL("image/jpeg", quality);
+        URL.revokeObjectURL(objectUrl);
+        resolve(dataUrl);
+      } catch (err) {
+        URL.revokeObjectURL(objectUrl);
+        reject(err);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Gagal memuat file gambar"));
+    };
+    img.src = objectUrl;
+  });
+}
 
 export function HubView({
   initialProfile,
@@ -75,51 +150,101 @@ export function HubView({
   // Sync API Log
   const [syncLog, setSyncLog] = useState<SyncLogLine[]>(initialSyncLog);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [savingPhotoKey, setSavingPhotoKey] = useState<PhotoSlotKey | null>(null);
   const [downloadingCv, setDownloadingCv] = useState(false);
 
+  const photoInputRefs = useRef<Record<PhotoSlotKey, HTMLInputElement | null>>({
+    photoUrl: null,
+    lightAlterPhotoUrl: null,
+    darkAlterPhotoUrl: null,
+  });
+
   const publicMateri = materi.filter((m) => m.showInPortfolio);
+
+  const persistProfile = async (nextProfile: PublicProfile, successMsg: string) => {
+    const res = await fetch("/api/hub/profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: nextProfile.name,
+        githubUsername: nextProfile.githubUsername,
+        major: nextProfile.major,
+        campus: nextProfile.campus,
+        bio: nextProfile.bio,
+        status: nextProfile.status,
+        photoUrl: nextProfile.photoUrl ?? null,
+        lightAlterPhotoUrl: nextProfile.lightAlterPhotoUrl ?? null,
+        darkAlterPhotoUrl: nextProfile.darkAlterPhotoUrl ?? null,
+        birthDate: privateCv.birthDate,
+        phone: privateCv.phone,
+        address: privateCv.address,
+        personalEmail: privateCv.personalEmail,
+        cvAccessCode: privateCv.accessCode,
+      }),
+    });
+    const data = (await res.json()) as {
+      ok?: boolean;
+      error?: string;
+      profile?: PublicProfile;
+      logs?: SyncLogLine[];
+      sync?: { profile: { ok: boolean; summary: string }; skills: { ok: boolean; summary: string } };
+    };
+    if (!res.ok || !data.ok) {
+      toast(data.error ?? "Gagal menyimpan profil", "coral");
+      return false;
+    }
+    if (data.profile) setProfile(data.profile);
+    setPrivateCv((prev) => ({ ...prev, accessCode: "" }));
+    if (data.logs) setSyncLog(data.logs);
+    const synced = data.sync?.profile.ok && data.sync?.skills.ok;
+    toast(
+      synced ? successMsg : `${successMsg} (tersimpan lokal, Portofolio offline)`,
+      synced ? "emerald" : "amber",
+    );
+    return true;
+  };
+
+  const handlePhotoUpload = async (key: PhotoSlotKey, file: File | undefined) => {
+    if (!file || savingPhotoKey) return;
+    if (!file.type.startsWith("image/")) {
+      toast("File harus berupa gambar (JPG, PNG, WebP).", "coral");
+      return;
+    }
+    setSavingPhotoKey(key);
+    try {
+      const dataUrl = await resizeImageToJpegDataUrl(file, 800, 1066, 0.82);
+      const nextProfile: PublicProfile = { ...profile, [key]: dataUrl };
+      setProfile(nextProfile);
+      await persistProfile(nextProfile, "Foto tersimpan & tersinkron ke Portofolio");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Gagal memproses foto", "coral");
+    } finally {
+      setSavingPhotoKey(null);
+      const inputEl = photoInputRefs.current[key];
+      if (inputEl) inputEl.value = "";
+    }
+  };
+
+  const handlePhotoReset = async (key: PhotoSlotKey) => {
+    if (savingPhotoKey) return;
+    setSavingPhotoKey(key);
+    try {
+      const nextProfile: PublicProfile = { ...profile, [key]: null };
+      setProfile(nextProfile);
+      await persistProfile(nextProfile, "Foto direset ke default Portofolio");
+    } catch {
+      toast("Gagal mereset foto", "coral");
+    } finally {
+      setSavingPhotoKey(null);
+    }
+  };
 
   const handleSaveAndSync = async (e: React.FormEvent) => {
     e.preventDefault();
     if (savingProfile) return;
     setSavingProfile(true);
     try {
-      const res = await fetch("/api/hub/profile", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: profile.name,
-          githubUsername: profile.githubUsername,
-          major: profile.major,
-          campus: profile.campus,
-          bio: profile.bio,
-          status: profile.status,
-          birthDate: privateCv.birthDate,
-          phone: privateCv.phone,
-          address: privateCv.address,
-          personalEmail: privateCv.personalEmail,
-          cvAccessCode: privateCv.accessCode,
-        }),
-      });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        profile?: PublicProfile;
-        logs?: SyncLogLine[];
-        sync?: { profile: { ok: boolean; summary: string }; skills: { ok: boolean; summary: string } };
-      };
-      if (!res.ok || !data.ok) {
-        toast(data.error ?? "Gagal menyimpan profil", "coral");
-        return;
-      }
-      if (data.profile) setProfile(data.profile);
-      setPrivateCv((prev) => ({ ...prev, accessCode: "" }));
-      if (data.logs) setSyncLog(data.logs);
-      const synced = data.sync?.profile.ok && data.sync?.skills.ok;
-      toast(
-        synced ? "Profil tersimpan & tersinkron ke Portofolio" : "Profil tersimpan lokal (Portofolio offline)",
-        synced ? "emerald" : "amber",
-      );
+      await persistProfile(profile, "Profil tersimpan & tersinkron ke Portofolio");
     } catch {
       toast("Gagal menghubungi server Hub", "coral");
     } finally {
@@ -411,6 +536,90 @@ export function HubView({
           </div>
         </div>
       </form>
+
+      {/* Kartu Foto Profil & Karakter Alter-Ego (Portofolio) */}
+      <Card className="space-y-4">
+        <SectionTitle
+          kicker="Visual identitas Portofolio"
+          title="Foto Profil & Karakter Alter-Ego (Portofolio)"
+          right={<Chip className="bg-cobalt-soft text-cobalt font-mono">3:4 · Auto-Sync</Chip>}
+        />
+        <p className="text-xs leading-relaxed text-muted">
+          Unggah foto kustom (otomatis dikompres ke maks 800×1066 JPEG agar cepat tersinkron ke Portofolio meski sedang offline).
+          Klik <span className="font-semibold text-ink">Reset Default</span> untuk kembali memakai aset bawaan Portofolio.
+        </p>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {PHOTO_SLOTS.map((slot) => {
+            const currentUrl = profile[slot.key] ?? null;
+            const isBusy = savingPhotoKey === slot.key;
+            return (
+              <div
+                key={slot.key}
+                className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-bg p-4"
+              >
+                <div>
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <h3 className="text-xs font-bold text-ink">{slot.title}</h3>
+                    <Chip className={slot.badgeCls}>{slot.badgeText}</Chip>
+                  </div>
+                  <p className="mb-3 text-[11px] text-muted">{slot.subtitle}</p>
+
+                  {/* Preview 3:4 Solid */}
+                  <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-line bg-panel">
+                    {currentUrl ? (
+                      <img
+                        src={currentUrl}
+                        alt={slot.title}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center">
+                        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-surface text-muted">
+                          <IconUpload size={18} />
+                        </span>
+                        <p className="text-xs font-bold text-ink">Menggunakan Default</p>
+                        <p className="font-mono text-[10px] text-muted">{slot.defaultLabel}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <input
+                    ref={(el) => {
+                      photoInputRefs.current[slot.key] = el;
+                    }}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => handlePhotoUpload(slot.key, e.target.files?.[0])}
+                  />
+                  <Button
+                    type="button"
+                    variant="primary"
+                    disabled={Boolean(savingPhotoKey)}
+                    onClick={() => photoInputRefs.current[slot.key]?.click()}
+                    className="flex-1 px-3 py-2 text-xs"
+                  >
+                    <IconUpload size={14} />
+                    {isBusy ? "Menyimpan…" : currentUrl ? "Ganti Foto" : "Unggah Foto"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="soft"
+                    disabled={Boolean(savingPhotoKey) || !currentUrl}
+                    onClick={() => handlePhotoReset(slot.key)}
+                    className="px-3 py-2 text-xs"
+                  >
+                    Reset Default
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
 
       {/* Baris Tengah: Akun Sosial Media (5) + Pengalaman Kerja & Magang (7) */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">

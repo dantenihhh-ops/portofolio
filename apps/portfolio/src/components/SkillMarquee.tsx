@@ -20,8 +20,10 @@ export function SkillMarquee({ skills }: SkillMarqueeProps) {
 
   if (skills.length === 0) return null;
 
-  // Duplicate list to achieve continuous horizontal loop
-  const loopedSkills = [...skills, ...skills];
+  // Repeat items enough to fill wide screens seamlessly, then double for -50% loop
+  const baseUnit =
+    skills.length < 6 ? [...skills, ...skills] : skills;
+  const loopedSkills = [...baseUnit, ...baseUnit];
 
   return (
     <section
@@ -37,7 +39,7 @@ export function SkillMarquee({ skills }: SkillMarqueeProps) {
           className="font-mono-tech text-xs font-semibold uppercase tracking-wider"
           style={{ color: "var(--muted)" }}
         >
-          Skill Terverifikasi — Arahkan atau klik untuk detail sesi
+          Skill Terverifikasi — Klik untuk melihat detail sesi
         </p>
       </div>
 
@@ -45,7 +47,7 @@ export function SkillMarquee({ skills }: SkillMarqueeProps) {
       <div className="overflow-hidden py-3">
         <div
           className={`marquee-track gap-4 px-2 ${
-            isPaused || selectedSkill ? "marquee-paused" : ""
+            isPaused ? "marquee-paused" : ""
           }`}
         >
           {loopedSkills.map((skill, idx) => {
@@ -54,8 +56,6 @@ export function SkillMarquee({ skills }: SkillMarqueeProps) {
               <button
                 key={`${skill.id}-${idx}`}
                 type="button"
-                onMouseEnter={() => setSelectedSkill(skill)}
-                onFocus={() => setSelectedSkill(skill)}
                 onClick={() =>
                   setSelectedSkill((prev) =>
                     prev?.id === skill.id ? null : skill

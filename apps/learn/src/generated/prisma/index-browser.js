@@ -127,6 +127,9 @@ exports.Prisma.OwnerProfileScalarFieldEnum = {
   campus: 'campus',
   bio: 'bio',
   status: 'status',
+  photoUrl: 'photoUrl',
+  lightAlterPhotoUrl: 'lightAlterPhotoUrl',
+  darkAlterPhotoUrl: 'darkAlterPhotoUrl',
   birthDate: 'birthDate',
   phone: 'phone',
   address: 'address',
@@ -148,6 +151,8 @@ exports.Prisma.MateriScalarFieldEnum = {
   level: 'level',
   showOnPortfolio: 'showOnPortfolio',
   weakPointsJson: 'weakPointsJson',
+  nextReviewAt: 'nextReviewAt',
+  reviewIntervalDays: 'reviewIntervalDays',
   order: 'order',
   updatedAt: 'updatedAt',
   createdAt: 'createdAt'

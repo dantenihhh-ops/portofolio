@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   IconArrowRight,
   IconBolt,
+  IconChevron,
+  IconClock,
   IconEdit,
   IconFlame,
   IconPlay,
@@ -74,11 +76,13 @@ function SkillRing({ materi }: { materi: Materi }) {
 }
 
 export function DashboardView({ sessions, weekly, activeDays, streak }: DashboardProps) {
-  const { materi, add, update, remove } = useMateri();
+  const { materi, add, update, remove, refresh } = useMateri();
   const toast = useToast();
 
   const [hoveredDay, setHoveredDay] = useState<string | null>(null);
   const [selectedHeat, setSelectedHeat] = useState<ActiveDay | null>(activeDays[activeDays.length - 1] ?? null);
+  const [expandedHistoryIds, setExpandedHistoryIds] = useState<Record<string, boolean>>({});
+  const [snoozingId, setSnoozingId] = useState<string | null>(null);
 
   // CRUD Modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -171,6 +175,64 @@ export function DashboardView({ sessions, weekly, activeDays, streak }: Dashboar
   const totalWeeklyMinutes = useMemo(() => weekly.reduce((acc, w) => acc + w.minutes, 0), [weekly]);
   const topSkills = useMemo(() => [...materi].sort((a, b) => b.percent - a.percent).slice(0, 4), [materi]);
   const publicCount = useMemo(() => materi.filter((m) => m.showInPortfolio).length, [materi]);
+
+  // Group sessions by materiId for per-materi history drawer
+  const sessionsByMateri = useMemo(() => {
+    const map = new Map<string, StudySession[]>();
+    for (const s of sessions) {
+      const arr = map.get(s.materiId);
+      if (arr) arr.push(s);
+      else map.set(s.materiId, [s]);
+    }
+    return map;
+  }, [sessions]);
+
+  // Spaced repetition sorted list (earliest / null nextReviewAt first)
+  const reviewList = useMemo(() => {
+    const now = Date.now();
+    return [...materi]
+      .map((m) => {
+        const ts = m.nextReviewAt ? new Date(m.nextReviewAt).getTime() : null;
+        const diffDays = ts === null ? -999 : (ts - now) / 86400000;
+        const status: "due" | "soon" | "fresh" =
+          ts === null || diffDays <= 0 ? "due" : diffDays <= 2 ? "soon" : "fresh";
+        return { materi: m, ts, diffDays, status };
+      })
+      .sort((a, b) => {
+        const ta = a.ts ?? 0;
+        const tb = b.ts ?? 0;
+        if (ta !== tb) return ta - tb;
+        return a.materi.percent - b.materi.percent;
+      });
+  }, [materi]);
+
+  const dueCount = useMemo(() => reviewList.filter((r) => r.status === "due").length, [reviewList]);
+
+  const handleSnoozeReview = async (m: Materi) => {
+    if (snoozingId) return;
+    setSnoozingId(m.id);
+    try {
+      const res = await fetch(`/api/materi/${encodeURIComponent(m.id)}/review`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "snooze", days: 3 }),
+      });
+      if (!res.ok) {
+        toast("Gagal menunda jadwal ulang materi", "coral");
+        return;
+      }
+      await refresh();
+      toast(`Jadwal ulang "${m.name}" ditunda +3 hari`, "cobalt");
+    } catch {
+      toast("Gagal menghubungi server review", "coral");
+    } finally {
+      setSnoozingId(null);
+    }
+  };
+
+  const toggleHistory = (id: string) => {
+    setExpandedHistoryIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   // Group 105 days into 15 week columns (7 rows each)
   const weeks = useMemo(() => {
@@ -309,6 +371,91 @@ export function DashboardView({ sessions, weekly, activeDays, streak }: Dashboar
             <IconArrowRight size={15} />
           </Link>
         </div>
+      </section>
+
+      {/* Pengingat Ulang Materi / Spaced Repetition (Anti-Lupa) */}
+      <section id="pengingat" className="scroll-mt-6">
+        <Card className="space-y-4">
+          <SectionTitle
+            kicker="Spaced Repetition · Anti-Lupa"
+            title="Pengingat Ulang (Anti-Lupa)"
+            right={
+              dueCount > 0 ? (
+                <Chip className="bg-coral text-white font-mono">
+                  {dueCount} Perlu diulang hari ini
+                </Chip>
+              ) : (
+                <Chip className="bg-emerald text-white font-mono">
+                  Semua segar
+                </Chip>
+              )
+            }
+          />
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {reviewList.map(({ materi: m, status, diffDays }) => {
+              const statusLabel =
+                status === "due" ? "Jatuh Tempo" : status === "soon" ? "Segera" : "Segar";
+              const statusCls =
+                status === "due"
+                  ? "bg-coral-soft text-coral"
+                  : status === "soon"
+                    ? "bg-amber-soft text-amber"
+                    : "bg-emerald-soft text-emerald";
+              const dueHint =
+                !m.nextReviewAt
+                  ? "Belum terjadwal"
+                  : status === "due"
+                    ? "Waktunya diulang sekarang"
+                    : `${Math.ceil(diffDays)} hari lagi`;
+
+              return (
+                <div
+                  key={m.id}
+                  className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-bg p-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-bold text-ink">{m.name}</h3>
+                        <span className="font-mono text-xs font-bold text-muted">{m.percent}%</span>
+                        <Chip className={statusCls}>{statusLabel}</Chip>
+                      </div>
+                      <p className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-muted">
+                        <IconClock size={12} />
+                        <span>
+                          Siklus {m.reviewIntervalDays} hari · {dueHint}
+                        </span>
+                      </p>
+                      {m.weakPoints.length > 0 && (
+                        <p className="mt-1.5 truncate text-xs text-muted">
+                          Fokus ulang: <span className="font-semibold text-ink">{m.weakPoints.slice(0, 2).join(", ")}</span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                    <Link
+                      href={`/uji?materi=${encodeURIComponent(m.id)}`}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-cobalt px-3.5 py-1.5 text-xs font-semibold text-white transition-colors duration-200 hover:bg-cobalt-dark"
+                    >
+                      <span>Uji Ulang →</span>
+                    </Link>
+                    <button
+                      type="button"
+                      disabled={snoozingId === m.id}
+                      onClick={() => handleSnoozeReview(m)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors duration-200 hover:bg-panel-strong disabled:opacity-40"
+                    >
+                      {snoozingId === m.id ? "Menunda…" : "Tunda +3h"}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
       </section>
 
       {/* Heatmap Hari Aktif */}
@@ -475,6 +622,87 @@ export function DashboardView({ sessions, weekly, activeDays, streak }: Dashboar
                     </div>
                   </div>
                 )}
+
+                {/* Aksi Video per Materi: + Uji Video & Riwayat */}
+                {(() => {
+                  const mSessions = sessionsByMateri.get(m.id) ?? [];
+                  const isOpen = Boolean(expandedHistoryIds[m.id]);
+                  return (
+                    <div className="mt-4">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/uji?materi=${encodeURIComponent(m.id)}`}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-cobalt px-3.5 py-2 text-xs font-semibold text-white transition-colors duration-200 hover:bg-cobalt-dark"
+                        >
+                          <IconPlus size={14} />
+                          <span>Uji Video</span>
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => toggleHistory(m.id)}
+                          className={cn(
+                            "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors duration-200",
+                            isOpen
+                              ? "border-cobalt bg-cobalt-soft text-cobalt"
+                              : "border-line bg-panel text-ink hover:bg-panel-strong",
+                          )}
+                        >
+                          <span>Riwayat ({mSessions.length})</span>
+                          <IconChevron size={14} className={cn("transition-transform duration-200", isOpen && "rotate-180")} />
+                        </button>
+                      </div>
+
+                      <AnimatePresence initial={false}>
+                        {isOpen && (
+                          <motion.div
+                            initial={{ height: 0 }}
+                            animate={{ height: "auto" }}
+                            exit={{ height: 0 }}
+                            transition={{ duration: 0.25, ease: EASE }}
+                            className="overflow-hidden"
+                          >
+                            <div className="mt-3 space-y-2 rounded-2xl border border-line bg-bg p-3">
+                              {mSessions.length === 0 ? (
+                                <p className="text-center text-xs text-muted">
+                                  Belum ada video yang diuji untuk materi ini.
+                                </p>
+                              ) : (
+                                mSessions.map((s) => (
+                                  <div
+                                    key={s.id}
+                                    className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-2.5"
+                                  >
+                                    <div className="min-w-0">
+                                      <p className="truncate text-xs font-bold text-ink">{s.videoTitle}</p>
+                                      <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[10px] text-muted">
+                                        <span>Skor {s.score}</span>
+                                        <span
+                                          className={cn(
+                                            "rounded-full px-1.5 py-0.5 font-bold",
+                                            s.delta >= 0 ? "bg-emerald-soft text-emerald" : "bg-coral-soft text-coral",
+                                          )}
+                                        >
+                                          {s.delta >= 0 ? `+${s.delta}%` : `${s.delta}%`}
+                                        </span>
+                                        <span>{formatDate(s.date)}</span>
+                                      </div>
+                                    </div>
+                                    <Link
+                                      href={`/uji?materi=${encodeURIComponent(m.id)}&url=${encodeURIComponent(s.videoUrl)}`}
+                                      className="inline-flex w-fit items-center gap-1 rounded-full bg-panel px-2.5 py-1 text-[11px] font-semibold text-cobalt transition-colors hover:bg-cobalt hover:text-white"
+                                    >
+                                      <span>Uji Ulang →</span>
+                                    </Link>
+                                  </div>
+                                ))
+                              )}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Footer: Toggle Portofolio */}
@@ -525,7 +753,7 @@ export function DashboardView({ sessions, weekly, activeDays, streak }: Dashboar
             }
           />
           <div className="divide-y divide-line">
-            {sessions.map((s) => (
+            {sessions.slice(0, 10).map((s) => (
               <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-panel text-cobalt">

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { cn, EASE } from "@/lib/utils";
 import {
   IconBolt,
+  IconClock,
   IconCompass,
   IconDashboard,
   IconIdCard,
@@ -19,7 +20,7 @@ import {
   IconSync,
 } from "./icons";
 import { Button, ToastProvider, useToast } from "./ui";
-import { MateriProvider } from "./materi-store";
+import { MateriProvider, useMateri } from "./materi-store";
 import type { Materi } from "@/lib/types";
 
 export const NAV = [
@@ -151,10 +152,13 @@ function TopBar() {
   const path = usePathname();
   const router = useRouter();
   const toast = useToast();
+  const { materi } = useMateri();
   const [url, setUrl] = useState("");
   const [syncing, setSyncing] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const current = NAV.find((n) => isActive(path, n.href));
+
+  const dueCount = materi.filter((m) => !m.nextReviewAt || new Date(m.nextReviewAt).getTime() <= Date.now()).length;
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -227,6 +231,15 @@ function TopBar() {
           Uji
         </button>
       </form>
+      {dueCount > 0 && (
+        <Link
+          href="/#pengingat"
+          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-coral px-3.5 text-xs font-bold text-white transition-colors duration-200 hover:bg-[#c63e4e]"
+        >
+          <IconClock size={14} />
+          <span>{dueCount} perlu diulang</span>
+        </Link>
+      )}
       <ThemeSwitch />
       <Button variant="emerald" className="h-10" disabled={syncing} onClick={handleSync}>
         <IconSync size={16} />

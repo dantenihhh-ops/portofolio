@@ -8,12 +8,15 @@ export interface Materi extends SkillSyncItem {
   showInPortfolio: boolean;
   weakPoints: string[];
   tone: "cobalt" | "amber" | "emerald" | "coral";
+  nextReviewAt: string | null;
+  reviewIntervalDays: number;
 }
 
 export interface StudySession {
   id: string;
   materiId: string;
   materiName: string;
+  videoUrl: string;
   videoTitle: string;
   platform: "YouTube" | "Instagram" | "TikTok";
   score: number;

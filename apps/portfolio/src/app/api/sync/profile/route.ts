@@ -38,6 +38,8 @@ export async function POST(request: Request) {
         bio: profile.bio,
         status: profile.status,
         photoUrl: profile.photoUrl,
+        lightAlterPhotoUrl: profile.lightAlterPhotoUrl ?? null,
+        darkAlterPhotoUrl: profile.darkAlterPhotoUrl ?? null,
         lastUpdatedAt: now,
       },
       create: {
@@ -49,6 +51,8 @@ export async function POST(request: Request) {
         bio: profile.bio,
         status: profile.status,
         photoUrl: profile.photoUrl,
+        lightAlterPhotoUrl: profile.lightAlterPhotoUrl ?? null,
+        darkAlterPhotoUrl: profile.darkAlterPhotoUrl ?? null,
         lastUpdatedAt: now,
       },
     });

@@ -1679,6 +1679,9 @@ export namespace Prisma {
     campus: string | null
     bio: string | null
     status: string | null
+    photoUrl: string | null
+    lightAlterPhotoUrl: string | null
+    darkAlterPhotoUrl: string | null
     birthDate: string | null
     phone: string | null
     address: string | null
@@ -1697,6 +1700,9 @@ export namespace Prisma {
     campus: string | null
     bio: string | null
     status: string | null
+    photoUrl: string | null
+    lightAlterPhotoUrl: string | null
+    darkAlterPhotoUrl: string | null
     birthDate: string | null
     phone: string | null
     address: string | null
@@ -1715,6 +1721,9 @@ export namespace Prisma {
     campus: number
     bio: number
     status: number
+    photoUrl: number
+    lightAlterPhotoUrl: number
+    darkAlterPhotoUrl: number
     birthDate: number
     phone: number
     address: number
@@ -1743,6 +1752,9 @@ export namespace Prisma {
     campus?: true
     bio?: true
     status?: true
+    photoUrl?: true
+    lightAlterPhotoUrl?: true
+    darkAlterPhotoUrl?: true
     birthDate?: true
     phone?: true
     address?: true
@@ -1761,6 +1773,9 @@ export namespace Prisma {
     campus?: true
     bio?: true
     status?: true
+    photoUrl?: true
+    lightAlterPhotoUrl?: true
+    darkAlterPhotoUrl?: true
     birthDate?: true
     phone?: true
     address?: true
@@ -1779,6 +1794,9 @@ export namespace Prisma {
     campus?: true
     bio?: true
     status?: true
+    photoUrl?: true
+    lightAlterPhotoUrl?: true
+    darkAlterPhotoUrl?: true
     birthDate?: true
     phone?: true
     address?: true
@@ -1884,6 +1902,9 @@ export namespace Prisma {
     campus: string
     bio: string
     status: string
+    photoUrl: string | null
+    lightAlterPhotoUrl: string | null
+    darkAlterPhotoUrl: string | null
     birthDate: string
     phone: string
     address: string
@@ -1921,6 +1942,9 @@ export namespace Prisma {
     campus?: boolean
     bio?: boolean
     status?: boolean
+    photoUrl?: boolean
+    lightAlterPhotoUrl?: boolean
+    darkAlterPhotoUrl?: boolean
     birthDate?: boolean
     phone?: boolean
     address?: boolean
@@ -1939,6 +1963,9 @@ export namespace Prisma {
     campus?: boolean
     bio?: boolean
     status?: boolean
+    photoUrl?: boolean
+    lightAlterPhotoUrl?: boolean
+    darkAlterPhotoUrl?: boolean
     birthDate?: boolean
     phone?: boolean
     address?: boolean
@@ -1957,6 +1984,9 @@ export namespace Prisma {
     campus?: boolean
     bio?: boolean
     status?: boolean
+    photoUrl?: boolean
+    lightAlterPhotoUrl?: boolean
+    darkAlterPhotoUrl?: boolean
     birthDate?: boolean
     phone?: boolean
     address?: boolean
@@ -1975,6 +2005,9 @@ export namespace Prisma {
     campus?: boolean
     bio?: boolean
     status?: boolean
+    photoUrl?: boolean
+    lightAlterPhotoUrl?: boolean
+    darkAlterPhotoUrl?: boolean
     birthDate?: boolean
     phone?: boolean
     address?: boolean
@@ -1984,7 +2017,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type OwnerProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "passwordHash" | "name" | "githubUsername" | "major" | "campus" | "bio" | "status" | "birthDate" | "phone" | "address" | "personalEmail" | "cvAccessCodeHash" | "lastSyncedAt" | "updatedAt", ExtArgs["result"]["ownerProfile"]>
+  export type OwnerProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "passwordHash" | "name" | "githubUsername" | "major" | "campus" | "bio" | "status" | "photoUrl" | "lightAlterPhotoUrl" | "darkAlterPhotoUrl" | "birthDate" | "phone" | "address" | "personalEmail" | "cvAccessCodeHash" | "lastSyncedAt" | "updatedAt", ExtArgs["result"]["ownerProfile"]>
 
   export type $OwnerProfilePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "OwnerProfile"
@@ -1998,6 +2031,9 @@ export namespace Prisma {
       campus: string
       bio: string
       status: string
+      photoUrl: string | null
+      lightAlterPhotoUrl: string | null
+      darkAlterPhotoUrl: string | null
       birthDate: string
       phone: string
       address: string
@@ -2436,6 +2472,9 @@ export namespace Prisma {
     readonly campus: FieldRef<"OwnerProfile", 'String'>
     readonly bio: FieldRef<"OwnerProfile", 'String'>
     readonly status: FieldRef<"OwnerProfile", 'String'>
+    readonly photoUrl: FieldRef<"OwnerProfile", 'String'>
+    readonly lightAlterPhotoUrl: FieldRef<"OwnerProfile", 'String'>
+    readonly darkAlterPhotoUrl: FieldRef<"OwnerProfile", 'String'>
     readonly birthDate: FieldRef<"OwnerProfile", 'String'>
     readonly phone: FieldRef<"OwnerProfile", 'String'>
     readonly address: FieldRef<"OwnerProfile", 'String'>
@@ -2823,6 +2862,7 @@ export namespace Prisma {
     percent: number | null
     sessions: number | null
     lastDelta: number | null
+    reviewIntervalDays: number | null
     order: number | null
   }
 
@@ -2830,6 +2870,7 @@ export namespace Prisma {
     percent: number | null
     sessions: number | null
     lastDelta: number | null
+    reviewIntervalDays: number | null
     order: number | null
   }
 
@@ -2845,6 +2886,8 @@ export namespace Prisma {
     level: string | null
     showOnPortfolio: boolean | null
     weakPointsJson: string | null
+    nextReviewAt: Date | null
+    reviewIntervalDays: number | null
     order: number | null
     updatedAt: Date | null
     createdAt: Date | null
@@ -2862,6 +2905,8 @@ export namespace Prisma {
     level: string | null
     showOnPortfolio: boolean | null
     weakPointsJson: string | null
+    nextReviewAt: Date | null
+    reviewIntervalDays: number | null
     order: number | null
     updatedAt: Date | null
     createdAt: Date | null
@@ -2879,6 +2924,8 @@ export namespace Prisma {
     level: number
     showOnPortfolio: number
     weakPointsJson: number
+    nextReviewAt: number
+    reviewIntervalDays: number
     order: number
     updatedAt: number
     createdAt: number
@@ -2890,6 +2937,7 @@ export namespace Prisma {
     percent?: true
     sessions?: true
     lastDelta?: true
+    reviewIntervalDays?: true
     order?: true
   }
 
@@ -2897,6 +2945,7 @@ export namespace Prisma {
     percent?: true
     sessions?: true
     lastDelta?: true
+    reviewIntervalDays?: true
     order?: true
   }
 
@@ -2912,6 +2961,8 @@ export namespace Prisma {
     level?: true
     showOnPortfolio?: true
     weakPointsJson?: true
+    nextReviewAt?: true
+    reviewIntervalDays?: true
     order?: true
     updatedAt?: true
     createdAt?: true
@@ -2929,6 +2980,8 @@ export namespace Prisma {
     level?: true
     showOnPortfolio?: true
     weakPointsJson?: true
+    nextReviewAt?: true
+    reviewIntervalDays?: true
     order?: true
     updatedAt?: true
     createdAt?: true
@@ -2946,6 +2999,8 @@ export namespace Prisma {
     level?: true
     showOnPortfolio?: true
     weakPointsJson?: true
+    nextReviewAt?: true
+    reviewIntervalDays?: true
     order?: true
     updatedAt?: true
     createdAt?: true
@@ -3050,6 +3105,8 @@ export namespace Prisma {
     level: string
     showOnPortfolio: boolean
     weakPointsJson: string
+    nextReviewAt: Date | null
+    reviewIntervalDays: number
     order: number
     updatedAt: Date
     createdAt: Date
@@ -3086,6 +3143,8 @@ export namespace Prisma {
     level?: boolean
     showOnPortfolio?: boolean
     weakPointsJson?: boolean
+    nextReviewAt?: boolean
+    reviewIntervalDays?: boolean
     order?: boolean
     updatedAt?: boolean
     createdAt?: boolean
@@ -3105,6 +3164,8 @@ export namespace Prisma {
     level?: boolean
     showOnPortfolio?: boolean
     weakPointsJson?: boolean
+    nextReviewAt?: boolean
+    reviewIntervalDays?: boolean
     order?: boolean
     updatedAt?: boolean
     createdAt?: boolean
@@ -3122,6 +3183,8 @@ export namespace Prisma {
     level?: boolean
     showOnPortfolio?: boolean
     weakPointsJson?: boolean
+    nextReviewAt?: boolean
+    reviewIntervalDays?: boolean
     order?: boolean
     updatedAt?: boolean
     createdAt?: boolean
@@ -3139,12 +3202,14 @@ export namespace Prisma {
     level?: boolean
     showOnPortfolio?: boolean
     weakPointsJson?: boolean
+    nextReviewAt?: boolean
+    reviewIntervalDays?: boolean
     order?: boolean
     updatedAt?: boolean
     createdAt?: boolean
   }
 
-  export type MateriOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "slug" | "description" | "logoUrl" | "percent" | "sessions" | "lastDelta" | "level" | "showOnPortfolio" | "weakPointsJson" | "order" | "updatedAt" | "createdAt", ExtArgs["result"]["materi"]>
+  export type MateriOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "slug" | "description" | "logoUrl" | "percent" | "sessions" | "lastDelta" | "level" | "showOnPortfolio" | "weakPointsJson" | "nextReviewAt" | "reviewIntervalDays" | "order" | "updatedAt" | "createdAt", ExtArgs["result"]["materi"]>
   export type MateriInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     studySessions?: boolean | Materi$studySessionsArgs<ExtArgs>
     _count?: boolean | MateriCountOutputTypeDefaultArgs<ExtArgs>
@@ -3169,6 +3234,8 @@ export namespace Prisma {
       level: string
       showOnPortfolio: boolean
       weakPointsJson: string
+      nextReviewAt: Date | null
+      reviewIntervalDays: number
       order: number
       updatedAt: Date
       createdAt: Date
@@ -3607,6 +3674,8 @@ export namespace Prisma {
     readonly level: FieldRef<"Materi", 'String'>
     readonly showOnPortfolio: FieldRef<"Materi", 'Boolean'>
     readonly weakPointsJson: FieldRef<"Materi", 'String'>
+    readonly nextReviewAt: FieldRef<"Materi", 'DateTime'>
+    readonly reviewIntervalDays: FieldRef<"Materi", 'Int'>
     readonly order: FieldRef<"Materi", 'Int'>
     readonly updatedAt: FieldRef<"Materi", 'DateTime'>
     readonly createdAt: FieldRef<"Materi", 'DateTime'>
@@ -11519,6 +11588,9 @@ export namespace Prisma {
     campus: 'campus',
     bio: 'bio',
     status: 'status',
+    photoUrl: 'photoUrl',
+    lightAlterPhotoUrl: 'lightAlterPhotoUrl',
+    darkAlterPhotoUrl: 'darkAlterPhotoUrl',
     birthDate: 'birthDate',
     phone: 'phone',
     address: 'address',
@@ -11543,6 +11615,8 @@ export namespace Prisma {
     level: 'level',
     showOnPortfolio: 'showOnPortfolio',
     weakPointsJson: 'weakPointsJson',
+    nextReviewAt: 'nextReviewAt',
+    reviewIntervalDays: 'reviewIntervalDays',
     order: 'order',
     updatedAt: 'updatedAt',
     createdAt: 'createdAt'
@@ -11712,6 +11786,9 @@ export namespace Prisma {
     campus?: StringFilter<"OwnerProfile"> | string
     bio?: StringFilter<"OwnerProfile"> | string
     status?: StringFilter<"OwnerProfile"> | string
+    photoUrl?: StringNullableFilter<"OwnerProfile"> | string | null
+    lightAlterPhotoUrl?: StringNullableFilter<"OwnerProfile"> | string | null
+    darkAlterPhotoUrl?: StringNullableFilter<"OwnerProfile"> | string | null
     birthDate?: StringFilter<"OwnerProfile"> | string
     phone?: StringFilter<"OwnerProfile"> | string
     address?: StringFilter<"OwnerProfile"> | string
@@ -11730,6 +11807,9 @@ export namespace Prisma {
     campus?: SortOrder
     bio?: SortOrder
     status?: SortOrder
+    photoUrl?: SortOrderInput | SortOrder
+    lightAlterPhotoUrl?: SortOrderInput | SortOrder
+    darkAlterPhotoUrl?: SortOrderInput | SortOrder
     birthDate?: SortOrder
     phone?: SortOrder
     address?: SortOrder
@@ -11751,6 +11831,9 @@ export namespace Prisma {
     campus?: StringFilter<"OwnerProfile"> | string
     bio?: StringFilter<"OwnerProfile"> | string
     status?: StringFilter<"OwnerProfile"> | string
+    photoUrl?: StringNullableFilter<"OwnerProfile"> | string | null
+    lightAlterPhotoUrl?: StringNullableFilter<"OwnerProfile"> | string | null
+    darkAlterPhotoUrl?: StringNullableFilter<"OwnerProfile"> | string | null
     birthDate?: StringFilter<"OwnerProfile"> | string
     phone?: StringFilter<"OwnerProfile"> | string
     address?: StringFilter<"OwnerProfile"> | string
@@ -11769,6 +11852,9 @@ export namespace Prisma {
     campus?: SortOrder
     bio?: SortOrder
     status?: SortOrder
+    photoUrl?: SortOrderInput | SortOrder
+    lightAlterPhotoUrl?: SortOrderInput | SortOrder
+    darkAlterPhotoUrl?: SortOrderInput | SortOrder
     birthDate?: SortOrder
     phone?: SortOrder
     address?: SortOrder
@@ -11795,6 +11881,9 @@ export namespace Prisma {
     campus?: StringWithAggregatesFilter<"OwnerProfile"> | string
     bio?: StringWithAggregatesFilter<"OwnerProfile"> | string
     status?: StringWithAggregatesFilter<"OwnerProfile"> | string
+    photoUrl?: StringNullableWithAggregatesFilter<"OwnerProfile"> | string | null
+    lightAlterPhotoUrl?: StringNullableWithAggregatesFilter<"OwnerProfile"> | string | null
+    darkAlterPhotoUrl?: StringNullableWithAggregatesFilter<"OwnerProfile"> | string | null
     birthDate?: StringWithAggregatesFilter<"OwnerProfile"> | string
     phone?: StringWithAggregatesFilter<"OwnerProfile"> | string
     address?: StringWithAggregatesFilter<"OwnerProfile"> | string
@@ -11819,6 +11908,8 @@ export namespace Prisma {
     level?: StringFilter<"Materi"> | string
     showOnPortfolio?: BoolFilter<"Materi"> | boolean
     weakPointsJson?: StringFilter<"Materi"> | string
+    nextReviewAt?: DateTimeNullableFilter<"Materi"> | Date | string | null
+    reviewIntervalDays?: IntFilter<"Materi"> | number
     order?: IntFilter<"Materi"> | number
     updatedAt?: DateTimeFilter<"Materi"> | Date | string
     createdAt?: DateTimeFilter<"Materi"> | Date | string
@@ -11837,6 +11928,8 @@ export namespace Prisma {
     level?: SortOrder
     showOnPortfolio?: SortOrder
     weakPointsJson?: SortOrder
+    nextReviewAt?: SortOrderInput | SortOrder
+    reviewIntervalDays?: SortOrder
     order?: SortOrder
     updatedAt?: SortOrder
     createdAt?: SortOrder
@@ -11858,6 +11951,8 @@ export namespace Prisma {
     level?: StringFilter<"Materi"> | string
     showOnPortfolio?: BoolFilter<"Materi"> | boolean
     weakPointsJson?: StringFilter<"Materi"> | string
+    nextReviewAt?: DateTimeNullableFilter<"Materi"> | Date | string | null
+    reviewIntervalDays?: IntFilter<"Materi"> | number
     order?: IntFilter<"Materi"> | number
     updatedAt?: DateTimeFilter<"Materi"> | Date | string
     createdAt?: DateTimeFilter<"Materi"> | Date | string
@@ -11876,6 +11971,8 @@ export namespace Prisma {
     level?: SortOrder
     showOnPortfolio?: SortOrder
     weakPointsJson?: SortOrder
+    nextReviewAt?: SortOrderInput | SortOrder
+    reviewIntervalDays?: SortOrder
     order?: SortOrder
     updatedAt?: SortOrder
     createdAt?: SortOrder
@@ -11901,6 +11998,8 @@ export namespace Prisma {
     level?: StringWithAggregatesFilter<"Materi"> | string
     showOnPortfolio?: BoolWithAggregatesFilter<"Materi"> | boolean
     weakPointsJson?: StringWithAggregatesFilter<"Materi"> | string
+    nextReviewAt?: DateTimeNullableWithAggregatesFilter<"Materi"> | Date | string | null
+    reviewIntervalDays?: IntWithAggregatesFilter<"Materi"> | number
     order?: IntWithAggregatesFilter<"Materi"> | number
     updatedAt?: DateTimeWithAggregatesFilter<"Materi"> | Date | string
     createdAt?: DateTimeWithAggregatesFilter<"Materi"> | Date | string
@@ -12361,6 +12460,9 @@ export namespace Prisma {
     campus?: string
     bio?: string
     status?: string
+    photoUrl?: string | null
+    lightAlterPhotoUrl?: string | null
+    darkAlterPhotoUrl?: string | null
     birthDate?: string
     phone?: string
     address?: string
@@ -12379,6 +12481,9 @@ export namespace Prisma {
     campus?: string
     bio?: string
     status?: string
+    photoUrl?: string | null
+    lightAlterPhotoUrl?: string | null
+    darkAlterPhotoUrl?: string | null
     birthDate?: string
     phone?: string
     address?: string
@@ -12397,6 +12502,9 @@ export namespace Prisma {
     campus?: StringFieldUpdateOperationsInput | string
     bio?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    photoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    lightAlterPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    darkAlterPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     birthDate?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
     address?: StringFieldUpdateOperationsInput | string
@@ -12415,6 +12523,9 @@ export namespace Prisma {
     campus?: StringFieldUpdateOperationsInput | string
     bio?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    photoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    lightAlterPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    darkAlterPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     birthDate?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
     address?: StringFieldUpdateOperationsInput | string
@@ -12433,6 +12544,9 @@ export namespace Prisma {
     campus?: string
     bio?: string
     status?: string
+    photoUrl?: string | null
+    lightAlterPhotoUrl?: string | null
+    darkAlterPhotoUrl?: string | null
     birthDate?: string
     phone?: string
     address?: string
@@ -12451,6 +12565,9 @@ export namespace Prisma {
     campus?: StringFieldUpdateOperationsInput | string
     bio?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    photoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    lightAlterPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    darkAlterPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     birthDate?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
     address?: StringFieldUpdateOperationsInput | string
@@ -12469,6 +12586,9 @@ export namespace Prisma {
     campus?: StringFieldUpdateOperationsInput | string
     bio?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
+    photoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    lightAlterPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    darkAlterPhotoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     birthDate?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
     address?: StringFieldUpdateOperationsInput | string
@@ -12490,6 +12610,8 @@ export namespace Prisma {
     level?: string
     showOnPortfolio?: boolean
     weakPointsJson?: string
+    nextReviewAt?: Date | string | null
+    reviewIntervalDays?: number
     order?: number
     updatedAt?: Date | string
     createdAt?: Date | string
@@ -12508,6 +12630,8 @@ export namespace Prisma {
     level?: string
     showOnPortfolio?: boolean
     weakPointsJson?: string
+    nextReviewAt?: Date | string | null
+    reviewIntervalDays?: number
     order?: number
     updatedAt?: Date | string
     createdAt?: Date | string
@@ -12526,6 +12650,8 @@ export namespace Prisma {
     level?: StringFieldUpdateOperationsInput | string
     showOnPortfolio?: BoolFieldUpdateOperationsInput | boolean
     weakPointsJson?: StringFieldUpdateOperationsInput | string
+    nextReviewAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewIntervalDays?: IntFieldUpdateOperationsInput | number
     order?: IntFieldUpdateOperationsInput | number
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -12544,6 +12670,8 @@ export namespace Prisma {
     level?: StringFieldUpdateOperationsInput | string
     showOnPortfolio?: BoolFieldUpdateOperationsInput | boolean
     weakPointsJson?: StringFieldUpdateOperationsInput | string
+    nextReviewAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewIntervalDays?: IntFieldUpdateOperationsInput | number
     order?: IntFieldUpdateOperationsInput | number
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -12562,6 +12690,8 @@ export namespace Prisma {
     level?: string
     showOnPortfolio?: boolean
     weakPointsJson?: string
+    nextReviewAt?: Date | string | null
+    reviewIntervalDays?: number
     order?: number
     updatedAt?: Date | string
     createdAt?: Date | string
@@ -12579,6 +12709,8 @@ export namespace Prisma {
     level?: StringFieldUpdateOperationsInput | string
     showOnPortfolio?: BoolFieldUpdateOperationsInput | boolean
     weakPointsJson?: StringFieldUpdateOperationsInput | string
+    nextReviewAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewIntervalDays?: IntFieldUpdateOperationsInput | number
     order?: IntFieldUpdateOperationsInput | number
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -12596,6 +12728,8 @@ export namespace Prisma {
     level?: StringFieldUpdateOperationsInput | string
     showOnPortfolio?: BoolFieldUpdateOperationsInput | boolean
     weakPointsJson?: StringFieldUpdateOperationsInput | string
+    nextReviewAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewIntervalDays?: IntFieldUpdateOperationsInput | number
     order?: IntFieldUpdateOperationsInput | number
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -13111,6 +13245,20 @@ export namespace Prisma {
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
+  export type StringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | null
+    notIn?: string[] | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
   export type DateTimeNullableFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
     in?: Date[] | string[] | null
@@ -13147,6 +13295,9 @@ export namespace Prisma {
     campus?: SortOrder
     bio?: SortOrder
     status?: SortOrder
+    photoUrl?: SortOrder
+    lightAlterPhotoUrl?: SortOrder
+    darkAlterPhotoUrl?: SortOrder
     birthDate?: SortOrder
     phone?: SortOrder
     address?: SortOrder
@@ -13169,6 +13320,9 @@ export namespace Prisma {
     campus?: SortOrder
     bio?: SortOrder
     status?: SortOrder
+    photoUrl?: SortOrder
+    lightAlterPhotoUrl?: SortOrder
+    darkAlterPhotoUrl?: SortOrder
     birthDate?: SortOrder
     phone?: SortOrder
     address?: SortOrder
@@ -13187,6 +13341,9 @@ export namespace Prisma {
     campus?: SortOrder
     bio?: SortOrder
     status?: SortOrder
+    photoUrl?: SortOrder
+    lightAlterPhotoUrl?: SortOrder
+    darkAlterPhotoUrl?: SortOrder
     birthDate?: SortOrder
     phone?: SortOrder
     address?: SortOrder
@@ -13233,6 +13390,23 @@ export namespace Prisma {
     _max?: NestedStringFilter<$PrismaModel>
   }
 
+  export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | null
+    notIn?: string[] | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
   export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
     in?: Date[] | string[] | null
@@ -13259,20 +13433,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedDateTimeFilter<$PrismaModel>
     _max?: NestedDateTimeFilter<$PrismaModel>
-  }
-
-  export type StringNullableFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | null
-    notIn?: string[] | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
   export type FloatFilter<$PrismaModel = never> = {
@@ -13313,6 +13473,8 @@ export namespace Prisma {
     level?: SortOrder
     showOnPortfolio?: SortOrder
     weakPointsJson?: SortOrder
+    nextReviewAt?: SortOrder
+    reviewIntervalDays?: SortOrder
     order?: SortOrder
     updatedAt?: SortOrder
     createdAt?: SortOrder
@@ -13322,6 +13484,7 @@ export namespace Prisma {
     percent?: SortOrder
     sessions?: SortOrder
     lastDelta?: SortOrder
+    reviewIntervalDays?: SortOrder
     order?: SortOrder
   }
 
@@ -13337,6 +13500,8 @@ export namespace Prisma {
     level?: SortOrder
     showOnPortfolio?: SortOrder
     weakPointsJson?: SortOrder
+    nextReviewAt?: SortOrder
+    reviewIntervalDays?: SortOrder
     order?: SortOrder
     updatedAt?: SortOrder
     createdAt?: SortOrder
@@ -13354,6 +13519,8 @@ export namespace Prisma {
     level?: SortOrder
     showOnPortfolio?: SortOrder
     weakPointsJson?: SortOrder
+    nextReviewAt?: SortOrder
+    reviewIntervalDays?: SortOrder
     order?: SortOrder
     updatedAt?: SortOrder
     createdAt?: SortOrder
@@ -13363,24 +13530,8 @@ export namespace Prisma {
     percent?: SortOrder
     sessions?: SortOrder
     lastDelta?: SortOrder
+    reviewIntervalDays?: SortOrder
     order?: SortOrder
-  }
-
-  export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | null
-    notIn?: string[] | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedStringNullableFilter<$PrismaModel>
-    _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
   export type FloatWithAggregatesFilter<$PrismaModel = never> = {
@@ -13680,6 +13831,10 @@ export namespace Prisma {
     set?: string
   }
 
+  export type NullableStringFieldUpdateOperationsInput = {
+    set?: string | null
+  }
+
   export type NullableDateTimeFieldUpdateOperationsInput = {
     set?: Date | string | null
   }
@@ -13700,10 +13855,6 @@ export namespace Prisma {
     connectOrCreate?: StudySessionCreateOrConnectWithoutMateriInput | StudySessionCreateOrConnectWithoutMateriInput[]
     createMany?: StudySessionCreateManyMateriInputEnvelope
     connect?: StudySessionWhereUniqueInput | StudySessionWhereUniqueInput[]
-  }
-
-  export type NullableStringFieldUpdateOperationsInput = {
-    set?: string | null
   }
 
   export type FloatFieldUpdateOperationsInput = {
@@ -13841,6 +13992,20 @@ export namespace Prisma {
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
+  export type NestedStringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | null
+    notIn?: string[] | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
   export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
     in?: Date[] | string[] | null
@@ -13907,6 +14072,34 @@ export namespace Prisma {
     _max?: NestedStringFilter<$PrismaModel>
   }
 
+  export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | null
+    notIn?: string[] | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type NestedIntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
   export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
     in?: Date[] | string[] | null
@@ -13919,17 +14112,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedDateTimeNullableFilter<$PrismaModel>
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
-  }
-
-  export type NestedIntNullableFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | null
-    notIn?: number[] | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
   export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
@@ -13946,40 +14128,9 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
-  export type NestedStringNullableFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | null
-    notIn?: string[] | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    not?: NestedStringNullableFilter<$PrismaModel> | string | null
-  }
-
   export type NestedBoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
-  }
-
-  export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | null
-    notIn?: string[] | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedStringNullableFilter<$PrismaModel>
-    _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
   export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
@@ -14089,6 +14240,8 @@ export namespace Prisma {
     level?: string
     showOnPortfolio?: boolean
     weakPointsJson?: string
+    nextReviewAt?: Date | string | null
+    reviewIntervalDays?: number
     order?: number
     updatedAt?: Date | string
     createdAt?: Date | string
@@ -14106,6 +14259,8 @@ export namespace Prisma {
     level?: string
     showOnPortfolio?: boolean
     weakPointsJson?: string
+    nextReviewAt?: Date | string | null
+    reviewIntervalDays?: number
     order?: number
     updatedAt?: Date | string
     createdAt?: Date | string
@@ -14139,6 +14294,8 @@ export namespace Prisma {
     level?: StringFieldUpdateOperationsInput | string
     showOnPortfolio?: BoolFieldUpdateOperationsInput | boolean
     weakPointsJson?: StringFieldUpdateOperationsInput | string
+    nextReviewAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewIntervalDays?: IntFieldUpdateOperationsInput | number
     order?: IntFieldUpdateOperationsInput | number
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14156,6 +14313,8 @@ export namespace Prisma {
     level?: StringFieldUpdateOperationsInput | string
     showOnPortfolio?: BoolFieldUpdateOperationsInput | boolean
     weakPointsJson?: StringFieldUpdateOperationsInput | string
+    nextReviewAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewIntervalDays?: IntFieldUpdateOperationsInput | number
     order?: IntFieldUpdateOperationsInput | number
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

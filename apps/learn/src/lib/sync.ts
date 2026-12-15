@@ -128,7 +128,9 @@ export async function syncProfileToPortfolio(): Promise<SyncResult> {
       campus: owner.campus,
       bio: owner.bio,
       status: owner.status,
-      photoUrl: null,
+      photoUrl: owner.photoUrl ?? null,
+      lightAlterPhotoUrl: owner.lightAlterPhotoUrl ?? null,
+      darkAlterPhotoUrl: owner.darkAlterPhotoUrl ?? null,
       lastUpdatedAt: now.toISOString(),
     },
     socials: socials

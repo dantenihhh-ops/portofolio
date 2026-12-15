@@ -16,13 +16,14 @@ import {
 } from "@/components/icons";
 import { useMateri } from "@/components/materi-store";
 import { Button, Card, Chip, Field, inputCls, SectionTitle, TypingBars, useToast } from "@/components/ui";
-import type { ChatMessage, Evaluation, ExamPackage, TerminalStep } from "@/lib/types";
-import { cn, detectPlatform, EASE, toneBg, toneSoft, toneText, uid, youtubeId } from "@/lib/utils";
+import type { ChatMessage, Evaluation, ExamPackage, StudySession, TerminalStep } from "@/lib/types";
+import { cn, detectPlatform, EASE, formatDate, toneBg, toneSoft, toneText, uid, youtubeId } from "@/lib/utils";
 
 interface UjiProps {
   exam: ExamPackage;
   evaluation: Evaluation;
   initialChat: ChatMessage[];
+  initialSessions: StudySession[];
 }
 
 const SAMPLE_YT = "https://www.youtube.com/watch?v=rfscVS0vtbw";
@@ -165,15 +166,17 @@ function SimulatedTerminal({ steps }: { steps: TerminalStep[] }) {
 }
 
 /* ---------- Halaman Utama Ruang Uji ---------- */
-export function UjiView({ exam: initialExam, evaluation: initialEvaluation, initialChat }: UjiProps) {
+export function UjiView({ exam: initialExam, evaluation: initialEvaluation, initialChat, initialSessions }: UjiProps) {
   const searchParams = useSearchParams();
   const { materi, refresh: refreshMateri } = useMateri();
   const toast = useToast();
 
   const initialUrl = searchParams.get("url") ?? SAMPLE_YT;
+  const initialMateriParam = searchParams.get("materi") ?? "auto";
   const [url, setUrl] = useState(initialUrl);
-  const [selectedMateri, setSelectedMateri] = useState<string>("auto");
+  const [selectedMateri, setSelectedMateri] = useState<string>(initialMateriParam);
   const [detectedMateriId, setDetectedMateriId] = useState<string>(materi[0]?.id ?? "auto");
+  const [sessions, setSessions] = useState<StudySession[]>(initialSessions);
   const [difficulty, setDifficulty] = useState<string>("Menengah");
   const [planBOpen, setPlanBOpen] = useState(false);
   const [planBNotes, setPlanBNotes] = useState("");
@@ -200,10 +203,12 @@ export function UjiView({ exam: initialExam, evaluation: initialEvaluation, init
   const [aiTyping, setAiTyping] = useState(false);
   const [fabOpen, setFabOpen] = useState(false);
 
-  // Sync URL if query param changes
+  // Sync URL & Materi if query params change
   useEffect(() => {
-    const q = searchParams.get("url");
-    if (q) setUrl(q);
+    const qUrl = searchParams.get("url");
+    if (qUrl) setUrl(qUrl);
+    const qMateri = searchParams.get("materi");
+    if (qMateri) setSelectedMateri(qMateri);
   }, [searchParams]);
 
   const platform = useMemo(() => detectPlatform(url), [url]);
@@ -212,8 +217,15 @@ export function UjiView({ exam: initialExam, evaluation: initialEvaluation, init
   const activeMateriId = selectedMateri !== "auto" ? selectedMateri : detectedMateriId || materi[0]?.id || "auto";
   const activeMateriName = materi.find((m) => m.id === activeMateriId)?.name ?? exam.topicMix[0]?.name ?? "Python";
 
-  const handleGenerate = async () => {
-    if (!url.trim() && !planBNotes.trim()) {
+  const filteredSessions = useMemo(() => {
+    if (selectedMateri === "auto") return sessions.slice(0, 8);
+    return sessions.filter((s) => s.materiId === selectedMateri);
+  }, [sessions, selectedMateri]);
+
+  const handleGenerate = async (overrideUrl?: string, overrideMateriId?: string) => {
+    const targetUrl = (overrideUrl ?? url).trim();
+    const targetMateri = overrideMateriId ?? selectedMateri;
+    if (!targetUrl && !planBNotes.trim()) {
       toast("Tempel URL video atau isi catatan Rencana B terlebih dahulu.", "amber");
       return;
     }
@@ -224,8 +236,8 @@ export function UjiView({ exam: initialExam, evaluation: initialEvaluation, init
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          url: url.trim(),
-          materiId: selectedMateri,
+          url: targetUrl,
+          materiId: targetMateri,
           manualNotes: planBNotes.trim(),
         }),
       });
@@ -285,6 +297,7 @@ export function UjiView({ exam: initialExam, evaluation: initialEvaluation, init
       const data = (await res.json()) as {
         ok?: boolean;
         error?: string;
+        sessionId?: string;
         evaluation?: Evaluation;
       };
       if (!res.ok || !data.ok || !data.evaluation) {
@@ -293,6 +306,20 @@ export function UjiView({ exam: initialExam, evaluation: initialEvaluation, init
       }
       setEvaluation(data.evaluation);
       setEvaluated(true);
+      setSessions((prev) => [
+        {
+          id: data.sessionId ?? uid("s"),
+          materiId: activeMateriId,
+          materiName: data.evaluation!.materiName,
+          videoUrl: url.trim() || SAMPLE_YT,
+          videoTitle: exam.videoTitle,
+          platform: platform === "instagram" ? "Instagram" : platform === "tiktok" ? "TikTok" : "YouTube",
+          score: data.evaluation!.score,
+          delta: data.evaluation!.delta,
+          date: new Date().toISOString(),
+        },
+        ...prev,
+      ]);
       await refreshMateri();
       const dStr = data.evaluation.delta >= 0 ? `+${data.evaluation.delta}%` : `${data.evaluation.delta}%`;
       toast(`Evaluasi selesai · Skor ${data.evaluation.score} (${dStr})`, data.evaluation.delta >= 0 ? "emerald" : "coral");
@@ -351,6 +378,67 @@ export function UjiView({ exam: initialExam, evaluation: initialEvaluation, init
 
   return (
     <div className="space-y-6">
+      {/* Materi Selector Strip (Solid Pill Buttons) */}
+      <Card className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-wider text-muted">Target pencatatan video</p>
+            <h2 className="text-base font-bold text-ink">
+              Pilih Materi Tujuan:{" "}
+              <span className="text-cobalt">
+                {selectedMateri === "auto"
+                  ? "Auto AI (Deteksi Otomatis)"
+                  : materi.find((m) => m.id === selectedMateri)?.name ?? "Materi"}
+              </span>
+            </h2>
+          </div>
+          <Chip className="bg-cobalt-soft text-cobalt font-mono">
+            {selectedMateri === "auto" ? "Mode Auto" : `${filteredSessions.length} riwayat video`}
+          </Chip>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setSelectedMateri("auto")}
+            className={cn(
+              "rounded-full border px-3.5 py-2 text-xs font-bold transition-colors duration-200",
+              selectedMateri === "auto"
+                ? "border-cobalt bg-cobalt text-white"
+                : "border-line bg-panel text-ink hover:bg-panel-strong",
+            )}
+          >
+            Auto AI
+          </button>
+          {materi.map((m) => {
+            const active = selectedMateri === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setSelectedMateri(m.id)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-colors duration-200",
+                  active
+                    ? "border-cobalt bg-cobalt text-white"
+                    : "border-line bg-panel text-ink hover:bg-panel-strong",
+                )}
+              >
+                <span>{m.name}</span>
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 py-0.5 font-mono text-[10px]",
+                    active ? "bg-[#1e53c6] text-white" : "bg-surface text-muted",
+                  )}
+                >
+                  {m.percent}%
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </Card>
+
       {/* Bagian 1: Sumber Video & Auto-Topic Detection (Asimetris 7 + 5) */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <Card className="space-y-4 lg:col-span-7">
@@ -466,10 +554,70 @@ export function UjiView({ exam: initialExam, evaluation: initialEvaluation, init
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <p className="text-xs text-muted">Semua soal, studi kasus, dan simulasi terminal disusun dalam 1 halaman.</p>
-            <Button variant="primary" onClick={handleGenerate} disabled={generating}>
+            <Button variant="primary" onClick={() => handleGenerate()} disabled={generating}>
               <IconSpark size={16} />
               {generating ? "Menyusun paket uji…" : "Buat Paket Uji"}
             </Button>
+          </div>
+
+          {/* Video yang Pernah Dipelajari di Materi Ini */}
+          <div className="border-t border-line pt-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-wider text-muted">Riwayat materi terpilih</p>
+                <h3 className="text-sm font-bold text-ink">
+                  Video yang Pernah Dipelajari di{" "}
+                  {selectedMateri === "auto"
+                    ? "Semua Materi"
+                    : materi.find((m) => m.id === selectedMateri)?.name ?? "Materi Ini"}
+                </h3>
+              </div>
+              <span className="font-mono text-[11px] text-muted">{filteredSessions.length} video</span>
+            </div>
+
+            {filteredSessions.length === 0 ? (
+              <p className="rounded-2xl border border-line bg-bg px-4 py-3 text-xs text-muted">
+                Belum ada riwayat video untuk materi ini. Tempel URL di atas untuk mulai sesi pertama.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {filteredSessions.map((s) => (
+                  <div
+                    key={s.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-bg px-3.5 py-2.5"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-bold text-ink">{s.videoTitle}</p>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-[10px] text-muted">
+                        <span>{s.materiName}</span>
+                        <span>· Skor {s.score}</span>
+                        <span
+                          className={cn(
+                            "rounded-full px-1.5 py-0.5 font-bold",
+                            s.delta >= 0 ? "bg-emerald-soft text-emerald" : "bg-coral-soft text-coral",
+                          )}
+                        >
+                          {s.delta >= 0 ? `+${s.delta}%` : `${s.delta}%`}
+                        </span>
+                        <span>· {formatDate(s.date)}</span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={generating}
+                      onClick={() => {
+                        setUrl(s.videoUrl);
+                        setSelectedMateri(s.materiId);
+                        void handleGenerate(s.videoUrl, s.materiId);
+                      }}
+                      className="shrink-0 rounded-full bg-cobalt px-3 py-1.5 text-[11px] font-semibold text-white transition-colors duration-200 hover:bg-cobalt-dark disabled:opacity-40"
+                    >
+                      Uji Ulang (Re-Test)
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </Card>
 

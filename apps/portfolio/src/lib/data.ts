@@ -83,6 +83,8 @@ export async function getProfile(): Promise<PublicProfile> {
       bio: row.bio,
       status: row.status,
       photoUrl: row.photoUrl,
+      lightAlterPhotoUrl: row.lightAlterPhotoUrl,
+      darkAlterPhotoUrl: row.darkAlterPhotoUrl,
       lastUpdatedAt: row.lastUpdatedAt.toISOString(),
     };
   } catch {

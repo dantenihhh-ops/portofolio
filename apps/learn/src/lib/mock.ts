@@ -58,15 +58,17 @@ const extra: Record<string, Pick<Materi, "description" | "showInPortfolio" | "we
 export const mockMateri: Materi[] = mockSkills.map((s) => ({
   ...s,
   ...(extra[s.slug] ?? { description: "", showInPortfolio: false, weakPoints: [], tone: "cobalt" as const }),
+  nextReviewAt: null,
+  reviewIntervalDays: 3,
 }));
 
 export const mockSessions: StudySession[] = [
-  { id: "ss1", materiId: "s1", materiName: "Python", videoTitle: "Automasi Linux dengan Python", platform: "YouTube", score: 82, delta: 5, date: "2026-12-09T21:10:00+07:00" },
-  { id: "ss2", materiId: "s4", materiName: "JavaScript", videoTitle: "Event Loop dijelaskan visual", platform: "YouTube", score: 74, delta: 4, date: "2026-12-09T10:05:00+07:00" },
-  { id: "ss3", materiId: "s2", materiName: "Linux", videoTitle: "Permission file: chmod & chown", platform: "YouTube", score: 48, delta: -2, date: "2026-12-08T19:40:00+07:00" },
-  { id: "ss4", materiId: "s3", materiName: "Matematika Diskrit", videoTitle: "Teori graf: BFS langkah demi langkah", platform: "YouTube", score: 70, delta: 3, date: "2026-12-07T08:15:00+07:00" },
-  { id: "ss5", materiId: "s6", materiName: "Git", videoTitle: "Git branching tanpa panik", platform: "YouTube", score: 88, delta: 2, date: "2026-12-06T16:45:00+07:00" },
-  { id: "ss6", materiId: "s5", materiName: "SQL", videoTitle: "JOIN dalam 12 menit", platform: "YouTube", score: 61, delta: 1, date: "2026-12-05T13:20:00+07:00" },
+  { id: "ss1", materiId: "s1", materiName: "Python", videoUrl: "https://www.youtube.com/watch?v=rfscVS0vtbw", videoTitle: "Automasi Linux dengan Python", platform: "YouTube", score: 82, delta: 5, date: "2026-12-09T21:10:00+07:00" },
+  { id: "ss2", materiId: "s4", materiName: "JavaScript", videoUrl: "https://www.youtube.com/watch?v=8aGhZQkoFbQ", videoTitle: "Event Loop dijelaskan visual", platform: "YouTube", score: 74, delta: 4, date: "2026-12-09T10:05:00+07:00" },
+  { id: "ss3", materiId: "s2", materiName: "Linux", videoUrl: "https://www.youtube.com/watch?v=sWbUDq4S6Y8", videoTitle: "Permission file: chmod & chown", platform: "YouTube", score: 48, delta: -2, date: "2026-12-08T19:40:00+07:00" },
+  { id: "ss4", materiId: "s3", materiName: "Matematika Diskrit", videoUrl: "https://www.youtube.com/watch?v=oDqjPvD54Ss", videoTitle: "Teori graf: BFS langkah demi langkah", platform: "YouTube", score: 70, delta: 3, date: "2026-12-07T08:15:00+07:00" },
+  { id: "ss5", materiId: "s6", materiName: "Git", videoUrl: "https://www.youtube.com/watch?v=Uszj_k0DGsg", videoTitle: "Git branching tanpa panik", platform: "YouTube", score: 88, delta: 2, date: "2026-12-06T16:45:00+07:00" },
+  { id: "ss6", materiId: "s5", materiName: "SQL", videoUrl: "https://www.youtube.com/watch?v=9yeOJ0ZMUYw", videoTitle: "JOIN dalam 12 menit", platform: "YouTube", score: 61, delta: 1, date: "2026-12-05T13:20:00+07:00" },
 ];
 
 export const mockWeekly: WeeklyActivity[] = [

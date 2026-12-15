@@ -113,7 +113,8 @@ body {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 34s linear infinite;
+  animation: marquee-scroll 16s linear infinite;
+  will-change: transform;
 }
 
 .marquee-paused {

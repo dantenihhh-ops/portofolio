@@ -53,6 +53,8 @@ export const PublicProfile = z.object({
   bio: z.string(),
   status: z.string(),
   photoUrl: z.string().nullable(),
+  lightAlterPhotoUrl: z.string().nullable().optional(),
+  darkAlterPhotoUrl: z.string().nullable().optional(),
   lastUpdatedAt: z.string(),
 });
 export type PublicProfile = z.infer<typeof PublicProfile>;
