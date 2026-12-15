@@ -27,7 +27,7 @@ interface DashboardProps {
 
 const LEVELS: Level[] = ["Dasar", "Menengah", "Lanjut"];
 const MAX_LOGO_BYTES = 1024 * 1024; // 1MB
-const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/svg+xml"];
+const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/svg+xml", "image/webp"];
 
 const heatClass: Record<ActiveDay["level"], string> = {
   0: "bg-heat-0",
@@ -128,16 +128,23 @@ export function DashboardView({ sessions, weekly, activeDays, streak }: Dashboar
     if (!file) return;
     setLogoError(null);
     if (!ALLOWED_TYPES.includes(file.type)) {
-      setLogoError("Format file harus PNG, SVG, atau JPG.");
+      setLogoError("Format file harus PNG, SVG, JPG, atau WebP.");
       return;
     }
     if (file.size > MAX_LOGO_BYTES) {
       setLogoError("Ukuran logo maksimal 1 MB.");
       return;
     }
-    const objUrl = URL.createObjectURL(file);
-    createdUrlsRef.current.push(objUrl);
-    setLogoUrl(objUrl);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setLogoUrl(reader.result);
+      }
+    };
+    reader.onerror = () => {
+      setLogoError("Gagal membaca file logo.");
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSaveMateri = (e: React.FormEvent) => {
@@ -696,7 +703,7 @@ export function DashboardView({ sessions, weekly, activeDays, streak }: Dashboar
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".png,.svg,.jpg,.jpeg,image/png,image/svg+xml,image/jpeg"
+                accept=".png,.svg,.jpg,.jpeg,.webp,image/png,image/svg+xml,image/jpeg,image/webp"
                 className="hidden"
                 onChange={(e) => handleLogoFile(e.target.files?.[0])}
               />

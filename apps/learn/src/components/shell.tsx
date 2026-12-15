@@ -12,6 +12,7 @@ import {
   IconIdCard,
   IconLab,
   IconLink,
+  IconLogout,
   IconMoon,
   IconSpark,
   IconSun,
@@ -151,6 +152,8 @@ function TopBar() {
   const router = useRouter();
   const toast = useToast();
   const [url, setUrl] = useState("");
+  const [syncing, setSyncing] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const current = NAV.find((n) => isActive(path, n.href));
 
   const submit = (e: React.FormEvent) => {
@@ -158,6 +161,40 @@ function TopBar() {
     if (!url.trim()) return;
     router.push(`/uji?url=${encodeURIComponent(url.trim())}`);
     setUrl("");
+  };
+
+  const handleSync = async () => {
+    if (syncing) return;
+    setSyncing(true);
+    try {
+      const res = await fetch("/api/sync/push", { method: "POST" });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        skills?: { ok: boolean; summary: string };
+        profile?: { ok: boolean; summary: string };
+      };
+      if (data.ok) {
+        toast("Sinkronisasi ke Portofolio berhasil", "emerald");
+      } else {
+        toast(data.skills?.summary || data.profile?.summary || "Portofolio offline, data tersimpan lokal", "amber");
+      }
+    } catch {
+      toast("Gagal menghubungi endpoint sinkronisasi", "coral");
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      router.replace("/login");
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   return (
@@ -191,10 +228,20 @@ function TopBar() {
         </button>
       </form>
       <ThemeSwitch />
-      <Button variant="emerald" className="h-10" onClick={() => toast("Sinkronisasi aktif di tahap backend", "emerald")}>
+      <Button variant="emerald" className="h-10" disabled={syncing} onClick={handleSync}>
         <IconSync size={16} />
-        <span className="hidden sm:inline">Sync ke Portofolio</span>
+        <span className="hidden sm:inline">{syncing ? "Menyinkronkan…" : "Sync ke Portofolio"}</span>
       </Button>
+      <button
+        type="button"
+        onClick={handleLogout}
+        disabled={loggingOut}
+        aria-label="Keluar dari sesi pemilik"
+        title="Keluar"
+        className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-coral hover:bg-coral-soft hover:text-coral"
+      >
+        <IconLogout size={17} />
+      </button>
     </header>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -16,7 +16,6 @@ import {
 } from "@/components/icons";
 import { useMateri } from "@/components/materi-store";
 import { Button, Card, Chip, Field, inputCls, SectionTitle, TypingBars, useToast } from "@/components/ui";
-import { tutorReplies } from "@/lib/mock";
 import type { ChatMessage, Evaluation, ExamPackage, TerminalStep } from "@/lib/types";
 import { cn, detectPlatform, EASE, toneBg, toneSoft, toneText, uid, youtubeId } from "@/lib/utils";
 
@@ -166,16 +165,21 @@ function SimulatedTerminal({ steps }: { steps: TerminalStep[] }) {
 }
 
 /* ---------- Halaman Utama Ruang Uji ---------- */
-export function UjiView({ exam, evaluation, initialChat }: UjiProps) {
+export function UjiView({ exam: initialExam, evaluation: initialEvaluation, initialChat }: UjiProps) {
   const searchParams = useSearchParams();
-  const { materi } = useMateri();
+  const { materi, refresh: refreshMateri } = useMateri();
   const toast = useToast();
 
   const initialUrl = searchParams.get("url") ?? SAMPLE_YT;
   const [url, setUrl] = useState(initialUrl);
   const [selectedMateri, setSelectedMateri] = useState<string>("auto");
+  const [detectedMateriId, setDetectedMateriId] = useState<string>(materi[0]?.id ?? "auto");
+  const [difficulty, setDifficulty] = useState<string>("Menengah");
   const [planBOpen, setPlanBOpen] = useState(false);
   const [planBNotes, setPlanBNotes] = useState("");
+
+  const [exam, setExam] = useState<ExamPackage>(initialExam);
+  const [evaluation, setEvaluation] = useState<Evaluation>(initialEvaluation);
 
   const [examGenerated, setExamGenerated] = useState(true);
   const [generating, setGenerating] = useState(false);
@@ -184,7 +188,7 @@ export function UjiView({ exam, evaluation, initialChat }: UjiProps) {
   const [mcqAnswers, setMcqAnswers] = useState<Record<string, number>>({});
   const [shortAnswers, setShortAnswers] = useState<Record<string, string>>({});
   const [caseExplanation, setCaseExplanation] = useState("");
-  const [caseCode, setCaseCode] = useState(exam.caseStudy.starterCode);
+  const [caseCode, setCaseCode] = useState(initialExam.caseStudy.starterCode);
 
   // Evaluation state
   const [evaluating, setEvaluating] = useState(false);
@@ -195,7 +199,6 @@ export function UjiView({ exam, evaluation, initialChat }: UjiProps) {
   const [chatInput, setChatInput] = useState("");
   const [aiTyping, setAiTyping] = useState(false);
   const [fabOpen, setFabOpen] = useState(false);
-  const replyIdxRef = useRef(0);
 
   // Sync URL if query param changes
   useEffect(() => {
@@ -206,41 +209,131 @@ export function UjiView({ exam, evaluation, initialChat }: UjiProps) {
   const platform = useMemo(() => detectPlatform(url), [url]);
   const ytId = useMemo(() => youtubeId(url), [url]);
 
-  const handleGenerate = () => {
+  const activeMateriId = selectedMateri !== "auto" ? selectedMateri : detectedMateriId || materi[0]?.id || "auto";
+  const activeMateriName = materi.find((m) => m.id === activeMateriId)?.name ?? exam.topicMix[0]?.name ?? "Python";
+
+  const handleGenerate = async () => {
     if (!url.trim() && !planBNotes.trim()) {
       toast("Tempel URL video atau isi catatan Rencana B terlebih dahulu.", "amber");
       return;
     }
     setGenerating(true);
     setEvaluated(false);
-    setTimeout(() => {
-      setGenerating(false);
+    try {
+      const res = await fetch("/api/uji/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url: url.trim(),
+          materiId: selectedMateri,
+          manualNotes: planBNotes.trim(),
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        exam?: ExamPackage;
+        recommendedMateriId?: string;
+        difficulty?: string;
+      };
+      if (!res.ok || !data.ok || !data.exam) {
+        toast(data.error ?? "Gagal menyusun paket uji.", "coral");
+        return;
+      }
+      setExam(data.exam);
+      if (data.recommendedMateriId) setDetectedMateriId(data.recommendedMateriId);
+      if (data.difficulty) setDifficulty(data.difficulty);
+      setMcqAnswers({});
+      setShortAnswers({});
+      setCaseExplanation("");
+      setCaseCode(data.exam.caseStudy.starterCode);
+      setChatMessages([
+        {
+          id: uid("c"),
+          role: "ai",
+          content: `Halo! Aku tutor untuk video "${data.exam.videoTitle}". Tanyakan bagian yang masih membingungkan.`,
+        },
+      ]);
       setExamGenerated(true);
       toast("Paket uji pemahaman siap dikerjakan", "cobalt");
-    }, 500);
+    } catch {
+      toast("Gagal menghubungi API analisis video.", "coral");
+    } finally {
+      setGenerating(false);
+    }
   };
 
-  const handleEvaluate = () => {
+  const handleEvaluate = async () => {
     setEvaluating(true);
-    setTimeout(() => {
-      setEvaluating(false);
+    try {
+      const res = await fetch("/api/uji/evaluate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          materiId: activeMateriId,
+          videoUrl: url.trim(),
+          videoTitle: exam.videoTitle,
+          platform,
+          difficulty,
+          topicMix: exam.topicMix,
+          questions: exam.questions,
+          answers: { mcq: mcqAnswers, short: shortAnswers },
+          caseStudyText: caseExplanation,
+          caseStudyCode: caseCode,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        evaluation?: Evaluation;
+      };
+      if (!res.ok || !data.ok || !data.evaluation) {
+        toast(data.error ?? "Gagal mengevaluasi jawaban.", "coral");
+        return;
+      }
+      setEvaluation(data.evaluation);
       setEvaluated(true);
-      toast(`Evaluasi selesai · Skor ${evaluation.score} (+${evaluation.delta}%)`, "emerald");
-    }, 650);
+      await refreshMateri();
+      const dStr = data.evaluation.delta >= 0 ? `+${data.evaluation.delta}%` : `${data.evaluation.delta}%`;
+      toast(`Evaluasi selesai · Skor ${data.evaluation.score} (${dStr})`, data.evaluation.delta >= 0 ? "emerald" : "coral");
+    } catch {
+      toast("Gagal menghubungi API evaluasi.", "coral");
+    } finally {
+      setEvaluating(false);
+    }
   };
 
-  const sendTutorMessage = (text: string) => {
+  const sendTutorMessage = async (text: string) => {
     const clean = text.trim();
     if (!clean || aiTyping) return;
-    setChatMessages((prev) => [...prev, { id: uid("u"), role: "user", content: clean }]);
+    const nextHistory = [...chatMessages, { id: uid("u"), role: "user" as const, content: clean }];
+    setChatMessages(nextHistory);
     setChatInput("");
     setAiTyping(true);
-    const nextReply = tutorReplies[replyIdxRef.current % tutorReplies.length];
-    replyIdxRef.current += 1;
-    setTimeout(() => {
-      setChatMessages((prev) => [...prev, { id: uid("a"), role: "ai", content: nextReply }]);
+    try {
+      const res = await fetch("/api/uji/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          videoTitle: exam.videoTitle,
+          materiName: activeMateriName,
+          message: clean,
+          history: chatMessages.map((m) => ({ role: m.role, content: m.content })),
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; reply?: string };
+      setChatMessages((prev) => [
+        ...prev,
+        { id: uid("a"), role: "ai", content: data.reply ?? "Maaf, tutor belum bisa membalas saat ini." },
+      ]);
+    } catch {
+      setChatMessages((prev) => [
+        ...prev,
+        { id: uid("a"), role: "ai", content: "Gagal menghubungi tutor AI. Coba lagi sebentar." },
+      ]);
+    } finally {
       setAiTyping(false);
-    }, 750);
+    }
   };
 
   const platformBadge = () => {

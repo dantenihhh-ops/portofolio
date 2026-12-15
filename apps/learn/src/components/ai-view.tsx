@@ -1,10 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { IconChat, IconPlus, IconSend, IconSpark, IconTrash } from "@/components/icons";
 import { Button, Chip, inputCls, TypingBars } from "@/components/ui";
-import { generalReplies } from "@/lib/mock";
 import type { ChatMessage, Conversation } from "@/lib/types";
 import { cn, EASE, uid } from "@/lib/utils";
 
@@ -53,28 +52,27 @@ export function AiView({ initialConversations, suggestions, providerLabel }: AiV
   const [activeId, setActiveId] = useState<string>(initialConversations[0]?.id ?? "");
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
-  const replyIdxRef = useRef(0);
 
   const activeConv = conversations.find((c) => c.id === activeId) ?? conversations[0];
 
-  const createConversation = () => {
-    const fresh: Conversation = {
-      id: uid("cv"),
-      title: "Percakapan baru",
-      updated: "Baru saja",
-      messages: [
-        {
-          id: uid("m"),
-          role: "ai",
-          content: "Halo! Ini ruang AI umum (terpisah dari Ruang Uji). Mau bahas ide proyek, konsep, atau debugging?",
-        },
-      ],
-    };
-    setConversations((prev) => [fresh, ...prev]);
-    setActiveId(fresh.id);
+  const createConversation = async () => {
+    try {
+      const res = await fetch("/api/ai/threads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: "Percakapan baru" }),
+      });
+      const data = (await res.json()) as { ok?: boolean; thread?: Conversation };
+      if (res.ok && data.ok && data.thread) {
+        setConversations((prev) => [data.thread!, ...prev]);
+        setActiveId(data.thread.id);
+      }
+    } catch {
+      // ignore network error
+    }
   };
 
-  const deleteConversation = (id: string) => {
+  const deleteConversation = async (id: string) => {
     setConversations((prev) => {
       const next = prev.filter((c) => c.id !== id);
       if (activeId === id) {
@@ -82,52 +80,79 @@ export function AiView({ initialConversations, suggestions, providerLabel }: AiV
       }
       return next;
     });
+    try {
+      await fetch(`/api/ai/threads?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    } catch {
+      // ignore
+    }
   };
 
-  const sendMessage = (text: string) => {
+  const sendMessage = async (text: string) => {
     const clean = text.trim();
     if (!clean || typing) return;
 
-    let targetId = activeConv?.id;
-    if (!targetId) {
-      const freshId = uid("cv");
-      const fresh: Conversation = {
-        id: freshId,
-        title: clean.slice(0, 32),
-        updated: "Baru saja",
-        messages: [],
-      };
-      setConversations([fresh]);
-      setActiveId(freshId);
-      targetId = freshId;
-    }
+    const targetId = activeConv?.id;
+    const tempUserId = uid("u");
+    const userMsg: ChatMessage = { id: tempUserId, role: "user", content: clean };
 
-    const userMsg: ChatMessage = { id: uid("u"), role: "user", content: clean };
-    setConversations((prev) =>
-      prev.map((c) =>
-        c.id === targetId
-          ? {
-              ...c,
-              title: c.title === "Percakapan baru" ? clean.slice(0, 34) : c.title,
-              updated: "Baru saja",
-              messages: [...c.messages, userMsg],
-            }
-          : c,
-      ),
-    );
+    if (targetId) {
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === targetId
+            ? {
+                ...c,
+                title: c.title === "Percakapan baru" ? clean.slice(0, 38) : c.title,
+                updated: "Baru saja",
+                messages: [...c.messages, userMsg],
+              }
+            : c,
+        ),
+      );
+    }
     setInput("");
     setTyping(true);
 
-    const reply = generalReplies[replyIdxRef.current % generalReplies.length];
-    replyIdxRef.current += 1;
-
-    setTimeout(() => {
-      const aiMsg: ChatMessage = { id: uid("a"), role: "ai", content: reply };
-      setConversations((prev) =>
-        prev.map((c) => (c.id === targetId ? { ...c, messages: [...c.messages, aiMsg] } : c)),
-      );
+    try {
+      const res = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ threadId: targetId, message: clean }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        threadId?: string;
+        title?: string;
+        userMessage?: ChatMessage;
+        assistantMessage?: ChatMessage;
+      };
+      if (res.ok && data.ok && data.threadId && data.assistantMessage) {
+        if (!targetId) {
+          const fresh: Conversation = {
+            id: data.threadId,
+            title: data.title ?? clean.slice(0, 38),
+            updated: "Baru saja",
+            messages: [data.userMessage ?? userMsg, data.assistantMessage],
+          };
+          setConversations((prev) => [fresh, ...prev]);
+          setActiveId(fresh.id);
+        } else {
+          setConversations((prev) =>
+            prev.map((c) =>
+              c.id === targetId
+                ? {
+                    ...c,
+                    title: data.title ?? c.title,
+                    updated: "Baru saja",
+                    messages: [...c.messages, data.assistantMessage!],
+                  }
+                : c,
+            ),
+          );
+        }
+      }
+    } finally {
       setTyping(false);
-    }, 700);
+    }
   };
 
   return (

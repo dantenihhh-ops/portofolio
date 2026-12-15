@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { IconArrowRight, IconClock, IconPlay } from "@/components/icons";
-import { Card, Chip, SectionTitle } from "@/components/ui";
+import { IconArrowRight, IconClock, IconPlay, IconSync } from "@/components/icons";
+import { Button, Card, Chip, SectionTitle, useToast } from "@/components/ui";
 import type { NewsItem, PlaylistSuggestion, ShortVideo } from "@/lib/types";
 import { cn, EASE, toneBg, toneSoft, toneText } from "@/lib/utils";
 
@@ -25,9 +25,42 @@ const SAMPLE_VIDEO_IDS = [
 
 type NewsFilter = "semua" | NewsItem["tag"];
 
-export function DiscoveryView({ shorts, playlists, news }: DiscoveryProps) {
+export function DiscoveryView({ shorts: initialShorts, playlists: initialPlaylists, news: initialNews }: DiscoveryProps) {
+  const toast = useToast();
+  const [shorts, setShorts] = useState<ShortVideo[]>(initialShorts);
+  const [playlists, setPlaylists] = useState<PlaylistSuggestion[]>(initialPlaylists);
+  const [news, setNews] = useState<NewsItem[]>(initialNews);
+  const [refreshing, setRefreshing] = useState(false);
+
   const [materiFilter, setMateriFilter] = useState<string>("Semua");
   const [newsFilter, setNewsFilter] = useState<NewsFilter>("semua");
+
+  const handleRefreshNow = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      const res = await fetch("/api/discovery/refresh", { method: "POST" });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        shorts?: ShortVideo[];
+        playlists?: PlaylistSuggestion[];
+        news?: NewsItem[];
+      };
+      if (res.ok && data.ok) {
+        if (data.shorts) setShorts(data.shorts);
+        if (data.playlists) setPlaylists(data.playlists);
+        if (data.news) setNews(data.news);
+        setMateriFilter("Semua");
+        toast("Feed Discovery berhasil disegarkan", "emerald");
+      } else {
+        toast("Gagal menyegarkan Discovery", "coral");
+      }
+    } catch {
+      toast("Gagal menghubungi API Discovery", "coral");
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   const materiList = useMemo(() => ["Semua", ...Array.from(new Set(shorts.map((s) => s.materi)))], [shorts]);
 
@@ -56,6 +89,10 @@ export function DiscoveryView({ shorts, playlists, news }: DiscoveryProps) {
               Diperbarui 06:00
             </Chip>
             <Chip className="bg-panel text-muted font-mono">{filteredShorts.length} video</Chip>
+            <Button variant="soft" disabled={refreshing} onClick={handleRefreshNow} className="px-3.5 py-1.5 text-xs">
+              <IconSync size={14} />
+              {refreshing ? "Menyegarkan…" : "Segarkan Sekarang"}
+            </Button>
           </div>
         </div>
 

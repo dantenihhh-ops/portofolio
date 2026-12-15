@@ -1,39 +1,42 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { IconArrowRight, IconEye, IconLock } from "@/components/icons";
+import { IconEye, IconLock } from "@/components/icons";
 import { Button, Field, inputCls } from "@/components/ui";
 import { EASE } from "@/lib/utils";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [notice, setNotice] = useState<{ status: number; message: string } | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!password.trim()) return;
     setLoading(true);
-    setNotice(null);
+    setErrorMsg(null);
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
-      const data = (await res.json()) as { message?: string };
-      setNotice({
-        status: res.status,
-        message: data.message ?? "Autentikasi belum aktif di tahap ini.",
-      });
+      const data = (await res.json()) as { ok?: boolean; message?: string };
+      if (res.ok && data.ok) {
+        const params = new URLSearchParams(window.location.search);
+        const nextPath = params.get("next");
+        const safeTarget = nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/";
+        router.replace(safeTarget);
+        router.refresh();
+        return;
+      }
+      setErrorMsg(data.message ?? "Kata sandi salah.");
     } catch {
-      setNotice({
-        status: 500,
-        message: "Gagal menghubungi server autentikasi lokal.",
-      });
+      setErrorMsg("Gagal menghubungi server autentikasi lokal.");
     } finally {
       setLoading(false);
     }
@@ -137,31 +140,25 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            {notice && (
+            {errorMsg && (
               <motion.div
                 initial={{ y: 8 }}
                 animate={{ y: 0 }}
                 transition={{ duration: 0.25, ease: EASE }}
-                role="status"
-                className="mt-4 rounded-2xl border border-amber bg-amber-soft p-4 text-sm text-ink"
+                role="alert"
+                className="mt-4 rounded-2xl border border-coral bg-coral-soft p-4 text-sm text-ink"
               >
-                <p className="font-mono text-xs font-semibold text-amber">HTTP {notice.status} · NOT IMPLEMENTED</p>
-                <p className="mt-1 text-sm text-ink">{notice.message}</p>
-                <p className="mt-1.5 text-xs text-muted">
-                  Tahap ini adalah pratinjau frontend. Gunakan pintasan di bawah untuk meninjau seluruh halaman.
-                </p>
+                <p className="font-mono text-xs font-semibold text-coral">AKSES DITOLAK</p>
+                <p className="mt-1 text-sm text-ink">{errorMsg}</p>
               </motion.div>
             )}
 
-            <div className="mt-6 border-t border-line pt-5">
-              <p className="mb-2.5 text-xs text-muted">Pratinjau sebelum backend autentikasi tersambung:</p>
-              <Link
-                href="/"
-                className="flex items-center justify-between rounded-2xl border border-cobalt bg-cobalt-soft px-4 py-3 text-sm font-semibold text-ink transition-colors duration-200 hover:bg-cobalt hover:text-white"
-              >
-                <span>Masuk ke Dashboard (Preview Frontend)</span>
-                <IconArrowRight size={17} />
-              </Link>
+            <div className="mt-6 rounded-2xl border border-line bg-panel p-4 text-xs text-muted">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-ink">Info Pengembangan Lokal</p>
+              <p className="mt-1 leading-relaxed">
+                Kata sandi awal dari <code className="font-mono text-ink">.env</code> (<code>OWNER_PASSWORD</code>)
+                adalah <code className="font-mono font-bold text-cobalt">learn123</code>. Ganti sebelum produksi.
+              </p>
             </div>
           </div>
         </motion.section>

@@ -25,7 +25,7 @@ import {
   useToast,
 } from "@/components/ui";
 import type { PrivateCvForm, SyncLogLine } from "@/lib/types";
-import { cn, uid } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 interface HubProps {
   initialProfile: PublicProfile;
@@ -36,11 +36,6 @@ interface HubProps {
 }
 
 const EXP_TYPES: Experience["type"][] = ["Magang", "Kerja", "Paruh Waktu", "Freelance", "Organisasi"];
-
-function nowClock() {
-  const d = new Date();
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
-}
 
 export function HubView({
   initialProfile,
@@ -79,31 +74,84 @@ export function HubView({
 
   // Sync API Log
   const [syncLog, setSyncLog] = useState<SyncLogLine[]>(initialSyncLog);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [downloadingCv, setDownloadingCv] = useState(false);
 
   const publicMateri = materi.filter((m) => m.showInPortfolio);
 
-  const handleSaveAndSync = (e: React.FormEvent) => {
+  const handleSaveAndSync = async (e: React.FormEvent) => {
     e.preventDefault();
-    const stamp = new Date().toISOString();
-    setProfile((p) => ({ ...p, lastUpdatedAt: stamp }));
-    setSyncLog((prev) => [
-      {
-        time: nowClock(),
-        method: "POST",
-        path: "/api/sync/profile",
-        status: 200,
-        note: `profil + ${socials.length} sosmed + ${experiences.length} pengalaman · Last Updated: ${stamp.slice(0, 16).replace("T", " ")}`,
-      },
-      {
-        time: nowClock(),
-        method: "POST",
-        path: "/api/sync/skills",
-        status: 200,
-        note: `${publicMateri.length} materi publik terkirim`,
-      },
-      ...prev,
-    ]);
-    toast("Profil tersimpan (pratinjau). Sinkronisasi otomatis aktif di tahap backend.", "emerald");
+    if (savingProfile) return;
+    setSavingProfile(true);
+    try {
+      const res = await fetch("/api/hub/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: profile.name,
+          githubUsername: profile.githubUsername,
+          major: profile.major,
+          campus: profile.campus,
+          bio: profile.bio,
+          status: profile.status,
+          birthDate: privateCv.birthDate,
+          phone: privateCv.phone,
+          address: privateCv.address,
+          personalEmail: privateCv.personalEmail,
+          cvAccessCode: privateCv.accessCode,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        profile?: PublicProfile;
+        logs?: SyncLogLine[];
+        sync?: { profile: { ok: boolean; summary: string }; skills: { ok: boolean; summary: string } };
+      };
+      if (!res.ok || !data.ok) {
+        toast(data.error ?? "Gagal menyimpan profil", "coral");
+        return;
+      }
+      if (data.profile) setProfile(data.profile);
+      setPrivateCv((prev) => ({ ...prev, accessCode: "" }));
+      if (data.logs) setSyncLog(data.logs);
+      const synced = data.sync?.profile.ok && data.sync?.skills.ok;
+      toast(
+        synced ? "Profil tersimpan & tersinkron ke Portofolio" : "Profil tersimpan lokal (Portofolio offline)",
+        synced ? "emerald" : "amber",
+      );
+    } catch {
+      toast("Gagal menghubungi server Hub", "coral");
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleDownloadCv = async () => {
+    if (downloadingCv) return;
+    setDownloadingCv(true);
+    try {
+      const res = await fetch("/api/hub/cv");
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        toast(data.error ?? "Gagal mengunduh CV Live dari Portofolio", "amber");
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `CV-${profile.name.replace(/\s+/g, "-") || "Live"}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast("CV Live (PDF) berhasil diunduh", "emerald");
+    } catch {
+      toast("Gagal menghubungi proxy CV", "coral");
+    } finally {
+      setDownloadingCv(false);
+    }
   };
 
   /* Socials CRUD handlers */
@@ -121,32 +169,46 @@ export function HubView({
     setSocialUrl(s.url);
     setSocialModalOpen(true);
   };
-  const saveSocial = (e: React.FormEvent) => {
+  const saveSocial = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!socialPlatform.trim() || !socialUrl.trim()) return;
-    if (editingSocial) {
-      setSocials((list) =>
-        list.map((item) =>
-          item.id === editingSocial.id
-            ? { ...item, platform: socialPlatform.trim(), label: socialLabel.trim() || socialPlatform.trim(), url: socialUrl.trim() }
-            : item,
+    try {
+      const isEdit = Boolean(editingSocial);
+      const res = await fetch("/api/hub/socials", {
+        method: isEdit ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          isEdit
+            ? {
+                id: editingSocial!.id,
+                platform: socialPlatform.trim(),
+                label: socialLabel.trim() || socialPlatform.trim(),
+                url: socialUrl.trim(),
+              }
+            : {
+                platform: socialPlatform.trim(),
+                label: socialLabel.trim() || socialPlatform.trim(),
+                url: socialUrl.trim(),
+              },
         ),
-      );
-      toast("Akun sosial media diperbarui", "cobalt");
-    } else {
-      setSocials((list) => [
-        ...list,
-        {
-          id: uid("soc"),
-          platform: socialPlatform.trim(),
-          label: socialLabel.trim() || socialPlatform.trim(),
-          url: socialUrl.trim(),
-          order: list.length + 1,
-        },
-      ]);
-      toast("Akun sosial media ditambahkan", "emerald");
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string; social?: SocialLink; logs?: SyncLogLine[] };
+      if (!res.ok || !data.ok || !data.social) {
+        toast(data.error ?? "Gagal menyimpan akun sosial media", "coral");
+        return;
+      }
+      if (isEdit) {
+        setSocials((list) => list.map((item) => (item.id === editingSocial!.id ? data.social! : item)));
+        toast("Akun sosial media diperbarui", "cobalt");
+      } else {
+        setSocials((list) => [...list, data.social!]);
+        toast("Akun sosial media ditambahkan", "emerald");
+      }
+      if (data.logs) setSyncLog(data.logs);
+      setSocialModalOpen(false);
+    } catch {
+      toast("Gagal menghubungi API sosial media", "coral");
     }
-    setSocialModalOpen(false);
   };
 
   /* Experience CRUD handlers */
@@ -170,7 +232,7 @@ export function HubView({
     setExpDesc(ex.description);
     setExpModalOpen(true);
   };
-  const saveExp = (e: React.FormEvent) => {
+  const saveExp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!expRole.trim() || !expCompany.trim()) return;
     const payload = {
@@ -181,14 +243,35 @@ export function HubView({
       end: expEnd.trim() ? expEnd.trim() : null,
       description: expDesc.trim(),
     };
-    if (editingExp) {
-      setExperiences((list) => list.map((item) => (item.id === editingExp.id ? { ...item, ...payload } : item)));
-      toast("Pengalaman diperbarui", "cobalt");
-    } else {
-      setExperiences((list) => [{ id: uid("exp"), ...payload }, ...list]);
-      toast("Pengalaman ditambahkan", "emerald");
+    try {
+      const isEdit = Boolean(editingExp);
+      const res = await fetch("/api/hub/experiences", {
+        method: isEdit ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(isEdit ? { id: editingExp!.id, ...payload } : payload),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        experience?: Experience;
+        logs?: SyncLogLine[];
+      };
+      if (!res.ok || !data.ok || !data.experience) {
+        toast(data.error ?? "Gagal menyimpan pengalaman", "coral");
+        return;
+      }
+      if (isEdit) {
+        setExperiences((list) => list.map((item) => (item.id === editingExp!.id ? data.experience! : item)));
+        toast("Pengalaman diperbarui", "cobalt");
+      } else {
+        setExperiences((list) => [data.experience!, ...list]);
+        toast("Pengalaman ditambahkan", "emerald");
+      }
+      if (data.logs) setSyncLog(data.logs);
+      setExpModalOpen(false);
+    } catch {
+      toast("Gagal menghubungi API pengalaman", "coral");
     }
-    setExpModalOpen(false);
   };
 
   return (
@@ -254,17 +337,13 @@ export function HubView({
           </Field>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-            <Button
-              type="button"
-              variant="soft"
-              onClick={() => toast("Unduh CV Live (PDF) aktif di tahap backend", "amber")}
-            >
+            <Button type="button" variant="soft" disabled={downloadingCv} onClick={handleDownloadCv}>
               <IconDownload size={16} />
-              Unduh CV Live (PDF) ↓
+              {downloadingCv ? "Mengunduh CV…" : "Unduh CV Live (PDF) ↓"}
             </Button>
-            <Button type="submit" variant="emerald">
+            <Button type="submit" variant="emerald" disabled={savingProfile}>
               <IconSync size={16} />
-              Simpan &amp; Sync Profil
+              {savingProfile ? "Menyimpan & Sync…" : "Simpan & Sync Profil"}
             </Button>
           </div>
         </Card>
@@ -493,7 +572,7 @@ export function HubView({
                 <span className="text-white">{line.path}</span>
                 <span className="text-muted">→</span>
                 <span className={cn("font-bold", line.status === 200 ? "text-term-green" : "text-term-amber")}>
-                  {line.status} {line.status === 200 ? "OK" : "NOT MODIFIED"}
+                  {line.status} {line.status === 200 ? "OK" : line.status === 304 ? "NOT MODIFIED" : line.status === 503 ? "OFFLINE" : "ERR"}
                 </span>
                 <span className="text-muted">· {line.note}</span>
               </div>
@@ -628,10 +707,18 @@ export function HubView({
         open={Boolean(deleteSocial)}
         title="Hapus Akun Sosial Media?"
         message={`Tautan "${deleteSocial?.platform ?? ""}" akan dihapus dari dropdown Sosmed Portofolio.`}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (deleteSocial) {
-            setSocials((list) => list.filter((s) => s.id !== deleteSocial.id));
-            toast("Akun sosial media dihapus", "coral");
+            const target = deleteSocial;
+            setSocials((list) => list.filter((s) => s.id !== target.id));
+            try {
+              const res = await fetch(`/api/hub/socials?id=${encodeURIComponent(target.id)}`, { method: "DELETE" });
+              const data = (await res.json()) as { logs?: SyncLogLine[] };
+              if (data.logs) setSyncLog(data.logs);
+              toast("Akun sosial media dihapus", "coral");
+            } catch {
+              toast("Gagal menghapus akun sosial media", "coral");
+            }
           }
         }}
         onClose={() => setDeleteSocial(null)}
@@ -642,10 +729,20 @@ export function HubView({
         open={Boolean(deleteExp)}
         title="Hapus Pengalaman?"
         message={`Pengalaman "${deleteExp?.role ?? ""}" di ${deleteExp?.company ?? ""} akan dihapus.`}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (deleteExp) {
-            setExperiences((list) => list.filter((x) => x.id !== deleteExp.id));
-            toast("Pengalaman dihapus", "coral");
+            const target = deleteExp;
+            setExperiences((list) => list.filter((x) => x.id !== target.id));
+            try {
+              const res = await fetch(`/api/hub/experiences?id=${encodeURIComponent(target.id)}`, {
+                method: "DELETE",
+              });
+              const data = (await res.json()) as { logs?: SyncLogLine[] };
+              if (data.logs) setSyncLog(data.logs);
+              toast("Pengalaman dihapus", "coral");
+            } catch {
+              toast("Gagal menghapus pengalaman", "coral");
+            }
           }
         }}
         onClose={() => setDeleteExp(null)}

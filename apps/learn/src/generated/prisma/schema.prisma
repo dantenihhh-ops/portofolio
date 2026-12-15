@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model OwnerProfile {
+  id               Int       @id @default(1)
+  passwordHash     String
+  name             String
+  githubUsername   String    @default("")
+  major            String    @default("")
+  campus           String    @default("")
+  bio              String    @default("")
+  status           String    @default("")
+  birthDate        String    @default("")
+  phone            String    @default("")
+  address          String    @default("")
+  personalEmail    String    @default("")
+  cvAccessCodeHash String    @default("")
+  lastSyncedAt     DateTime?
+  updatedAt        DateTime  @updatedAt
+}
+
+model Materi {
+  id              String         @id @default(cuid())
+  name            String
+  slug            String         @unique
+  description     String         @default("")
+  logoUrl         String?
+  percent         Float          @default(0)
+  sessions        Int            @default(0)
+  lastDelta       Float          @default(0)
+  level           String         @default("Dasar")
+  showOnPortfolio Boolean        @default(true)
+  weakPointsJson  String         @default("[]")
+  order           Int            @default(0)
+  updatedAt       DateTime       @updatedAt
+  createdAt       DateTime       @default(now())
+  studySessions   StudySession[]
+}
+
+model StudySession {
+  id           String   @id @default(cuid())
+  materiId     String
+  materi       Materi   @relation(fields: [materiId], references: [id], onDelete: Cascade)
+  videoUrl     String
+  videoTitle   String
+  platform     String   @default("youtube")
+  difficulty   String   @default("Menengah")
+  topicMixJson String   @default("[]")
+  score        Int
+  delta        Float
+  reason       String
+  feedbackJson String   @default("{}")
+  createdAt    DateTime @default(now())
+}
+
+model SocialAccount {
+  id       String @id @default(cuid())
+  platform String
+  label    String
+  url      String
+  order    Int    @default(0)
+}
+
+model ExperienceItem {
+  id          String  @id @default(cuid())
+  role        String
+  company     String
+  type        String
+  start       String
+  end         String?
+  description String
+  order       Int     @default(0)
+}
+
+model DiscoveryItem {
+  id             String   @id @default(cuid())
+  kind           String // "short" | "playlist" | "news"
+  title          String
+  url            String
+  platform       String
+  materiTag      String
+  metaJson       String   @default("{}")
+  scheduledLabel String   @default("")
+  createdAt      DateTime @default(now())
+}
+
+model GeneralThread {
+  id        String           @id @default(cuid())
+  title     String
+  updatedAt DateTime         @updatedAt
+  createdAt DateTime         @default(now())
+  messages  GeneralMessage[]
+}
+
+model GeneralMessage {
+  id        String        @id @default(cuid())
+  threadId  String
+  thread    GeneralThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  role      String // "user" | "assistant"
+  content   String
+  createdAt DateTime      @default(now())
+}
+
+model SyncLog {
+  id         String   @id @default(cuid())
+  endpoint   String
+  statusCode Int
+  summary    String
+  createdAt  DateTime @default(now())
+}

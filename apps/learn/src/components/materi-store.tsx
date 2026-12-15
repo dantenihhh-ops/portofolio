@@ -1,53 +1,82 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Materi } from "@/lib/types";
-import { uid } from "@/lib/utils";
 
 export type MateriInput = Pick<Materi, "name" | "level" | "description" | "showInPortfolio" | "logoUrl">;
 
 interface MateriStore {
   materi: Materi[];
-  add: (input: MateriInput) => void;
-  update: (id: string, patch: Partial<Materi>) => void;
-  remove: (id: string) => void;
+  refresh: () => Promise<void>;
+  add: (input: MateriInput) => Promise<void>;
+  update: (id: string, patch: Partial<Materi>) => Promise<void>;
+  remove: (id: string) => Promise<void>;
 }
 
 const Ctx = createContext<MateriStore | null>(null);
 
-const tones: Materi["tone"][] = ["cobalt", "amber", "emerald", "coral"];
-
-/** State materi di client. TODO(backend): ganti aksi dengan server actions / API Prisma. */
 export function MateriProvider({ initial, children }: { initial: Materi[]; children: React.ReactNode }) {
   const [materi, setMateri] = useState<Materi[]>(initial);
 
-  const add = useCallback((input: MateriInput) => {
-    setMateri((list) => [
-      ...list,
-      {
-        ...input,
-        id: uid("m"),
-        slug: input.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
-        percent: 0,
-        sessions: 0,
-        lastDelta: 0,
-        updatedAt: new Date().toISOString(),
-        order: list.length + 1,
-        weakPoints: [],
-        tone: tones[list.length % tones.length],
-      },
-    ]);
+  const refresh = useCallback(async () => {
+    try {
+      const res = await fetch("/api/materi", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as { ok?: boolean; materi?: Materi[] };
+      if (data.ok && Array.isArray(data.materi)) {
+        setMateri(data.materi);
+      }
+    } catch {
+      // biarkan state terakhir tetap tampil
+    }
   }, []);
 
-  const update = useCallback((id: string, patch: Partial<Materi>) => {
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const add = useCallback(async (input: MateriInput) => {
+    const res = await fetch("/api/materi", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) return;
+    const data = (await res.json()) as { ok?: boolean; materi?: Materi };
+    if (data.ok && data.materi) {
+      setMateri((list) => [...list, data.materi!]);
+    }
+  }, []);
+
+  const update = useCallback(async (id: string, patch: Partial<Materi>) => {
+    // Optimistic update lalu sinkron dengan respons server
     setMateri((list) => list.map((m) => (m.id === id ? { ...m, ...patch, updatedAt: new Date().toISOString() } : m)));
-  }, []);
+    const res = await fetch(`/api/materi/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    });
+    if (!res.ok) {
+      await refresh();
+      return;
+    }
+    const data = (await res.json()) as { ok?: boolean; materi?: Materi };
+    if (data.ok && data.materi) {
+      setMateri((list) => list.map((m) => (m.id === id ? data.materi! : m)));
+    }
+  }, [refresh]);
 
-  const remove = useCallback((id: string) => {
+  const remove = useCallback(async (id: string) => {
     setMateri((list) => list.filter((m) => m.id !== id));
-  }, []);
+    const res = await fetch(`/api/materi/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) {
+      await refresh();
+    }
+  }, [refresh]);
 
-  const value = useMemo(() => ({ materi, add, update, remove }), [materi, add, update, remove]);
+  const value = useMemo(() => ({ materi, refresh, add, update, remove }), [materi, refresh, add, update, remove]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
