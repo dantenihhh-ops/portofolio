@@ -20,10 +20,13 @@ export function SkillMarquee({ skills }: SkillMarqueeProps) {
 
   if (skills.length === 0) return null;
 
-  // Repeat items enough to fill wide screens seamlessly, then double for -50% loop
-  const baseUnit =
-    skills.length < 6 ? [...skills, ...skills] : skills;
-  const loopedSkills = [...baseUnit, ...baseUnit];
+  // Ensure each half is wide enough (>2600px) even on ultrawide monitors or with only 1-4 skills
+  const repeatCount = Math.max(2, Math.ceil(16 / skills.length));
+  const halfTrack: SkillSyncItem[] = [];
+  for (let i = 0; i < repeatCount; i++) {
+    halfTrack.push(...skills);
+  }
+  const loopedSkills = [...halfTrack, ...halfTrack];
 
   return (
     <section
@@ -46,9 +49,7 @@ export function SkillMarquee({ skills }: SkillMarqueeProps) {
       {/* Horizontal Marquee Viewport */}
       <div className="overflow-hidden py-3">
         <div
-          className={`marquee-track gap-4 px-2 ${
-            isPaused ? "marquee-paused" : ""
-          }`}
+          className={`marquee-track ${isPaused ? "marquee-paused" : ""}`}
         >
           {loopedSkills.map((skill, idx) => {
             const isSelected = selectedSkill?.id === skill.id;
@@ -61,7 +62,7 @@ export function SkillMarquee({ skills }: SkillMarqueeProps) {
                     prev?.id === skill.id ? null : skill
                   )
                 }
-                className="shape-card flex shrink-0 items-center gap-3.5 px-4 py-3 text-left transition-transform duration-200 hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                className="shape-card mr-4 flex shrink-0 items-center gap-3.5 px-4 py-3 text-left transition-transform duration-200 hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 style={{
                   backgroundColor: isSelected
                     ? "var(--accent)"

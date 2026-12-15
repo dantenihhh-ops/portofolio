@@ -145,7 +145,7 @@ body {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 16s linear infinite;
+  animation: marquee-scroll 26s linear infinite;
   will-change: transform;
 }
 
