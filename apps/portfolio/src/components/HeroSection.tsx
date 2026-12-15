@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import type { PublicProfile } from "@eco/shared";
 import { formatDateTimeID } from "@/lib/format";
 import { InteractivePhoto } from "./InteractivePhoto";
@@ -10,12 +11,21 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ profile }: HeroSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const titleY = useTransform(scrollYProgress, [0, 1], [0, 42]);
+  const photoY = useTransform(scrollYProgress, [0, 1], [0, -34]);
+
   const nameWords = profile.name.trim().split(/\s+/);
   const firstLine = nameWords.slice(0, Math.ceil(nameWords.length / 2)).join(" ");
   const secondLine = nameWords.slice(Math.ceil(nameWords.length / 2)).join(" ");
 
   return (
     <section
+      ref={sectionRef}
       id="tentang"
       className="relative mx-auto max-w-6xl px-5 pb-14 pt-8 md:px-8 md:pb-20 md:pt-12"
     >
@@ -57,8 +67,8 @@ export function HeroSection({ profile }: HeroSectionProps) {
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              style={{ color: "var(--text)", y: titleY }}
               className="font-display heading-tight text-[clamp(3.3rem,10vw,7.4rem)] leading-[0.9] lg:-mr-24"
-              style={{ color: "var(--text)" }}
             >
               <span className="block">{firstLine}</span>
               {secondLine && (
@@ -98,7 +108,7 @@ export function HeroSection({ profile }: HeroSectionProps) {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.38, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="shape-card mt-7 max-w-xl p-6 md:p-7"
+              className="shape-card editorial-shadow mt-7 max-w-xl p-6 md:p-7"
               style={{
                 backgroundColor: "var(--surface)",
               }}
@@ -126,6 +136,7 @@ export function HeroSection({ profile }: HeroSectionProps) {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+            style={{ y: photoY }}
             className="relative z-20 lg:col-span-5 lg:mt-10 lg:flex lg:justify-end"
           >
             <InteractivePhoto

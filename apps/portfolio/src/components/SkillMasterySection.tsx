@@ -67,7 +67,7 @@ function SkillRow({
         delay: index * 0.06,
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="shape-card p-5"
+      className="shape-card editorial-shadow p-5"
       style={{
         backgroundColor: "var(--surface)",
         marginLeft: index % 2 === 1 ? "14px" : "0px",
@@ -194,7 +194,7 @@ export function SkillMasterySection({ skills }: SkillMasterySectionProps) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-          className="shape-editorial p-7 md:p-9 lg:col-span-5"
+          className="shape-editorial editorial-shadow-accent p-7 md:p-9 lg:col-span-5"
           style={{
             backgroundColor: "var(--accent)",
             color: "var(--accent-fg)",

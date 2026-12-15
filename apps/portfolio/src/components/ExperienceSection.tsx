@@ -70,7 +70,7 @@ export function ExperienceSection({ experiences }: ExperienceSectionProps) {
               <div
                 className={`${
                   isOffset ? "shape-card-alt" : "shape-card"
-                } p-6 md:col-span-9 md:p-8`}
+                } editorial-shadow p-6 md:col-span-9 md:p-8`}
                 style={{
                   backgroundColor: "var(--surface)",
                 }}

@@ -16,6 +16,7 @@ import { FooterSection } from "./FooterSection";
 import { HeroSection } from "./HeroSection";
 import { Navbar } from "./Navbar";
 import { ProjectsCarousel } from "./ProjectsCarousel";
+import { ScrollKineticBand, ScrollProgressBar } from "./ScrollProgressBar";
 import { SkillMarquee } from "./SkillMarquee";
 import { SkillMasterySection } from "./SkillMasterySection";
 
@@ -39,6 +40,7 @@ export function PortfolioShell({
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen">
+        <ScrollProgressBar />
         <CursorGridCanvas />
 
         <div className="relative z-10">
@@ -51,6 +53,7 @@ export function PortfolioShell({
           <main>
             <HeroSection profile={profile} />
             <SkillMarquee skills={skills} />
+            <ScrollKineticBand />
             <SkillMasterySection skills={skills} />
             <ExperienceSection experiences={experiences} />
             <ProjectsCarousel projects={projects} />

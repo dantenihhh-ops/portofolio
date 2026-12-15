@@ -101,6 +101,38 @@ body {
   border-radius: 18px 8px 18px 8px;
 }
 
+/* Comic-editorial solid hard shadows (0px blur, 100% opaque) */
+.editorial-shadow {
+  border: 2px solid var(--line);
+  box-shadow: 6px 6px 0 0 var(--line);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.22s ease-out;
+}
+
+.editorial-shadow:hover {
+  transform: translate(-3px, -4px);
+  border-color: var(--accent);
+  box-shadow: 9px 9px 0 0 var(--accent);
+}
+
+.editorial-shadow-accent {
+  border: 2px solid var(--ink);
+  box-shadow: 8px 8px 0 0 var(--ink);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.editorial-shadow-accent:hover {
+  transform: translate(-3px, -4px);
+  box-shadow: 11px 11px 0 0 var(--ink);
+}
+
+.editorial-shadow-photo {
+  border: 2px solid var(--accent);
+  box-shadow: 10px 10px 0 0 var(--accent);
+}
+
 @keyframes marquee-scroll {
   0% {
     transform: translateX(0);

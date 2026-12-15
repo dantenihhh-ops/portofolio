@@ -186,14 +186,23 @@ export function ProjectsCarousel({ projects }: ProjectsCarouselProps) {
                 rotate,
                 scale,
               }}
+              whileHover={
+                isCenter
+                  ? { y: -8, scale: 1.02 }
+                  : { y: translateY - 6, scale: scale + 0.02 }
+              }
               transition={{
-                duration: 0.36,
-                ease: [0.16, 1, 0.3, 1],
+                type: "spring",
+                stiffness: 260,
+                damping: 22,
               }}
               style={{
                 zIndex,
                 backgroundColor: isCenter ? "var(--surface)" : "var(--surface-2)",
                 border: `2px solid ${isCenter ? "var(--accent)" : "var(--line)"}`,
+                boxShadow: isCenter
+                  ? "10px 10px 0 0 var(--accent)"
+                  : "5px 5px 0 0 var(--line)",
               }}
               onClick={() => {
                 if (isCenter) {

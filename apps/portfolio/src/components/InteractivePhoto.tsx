@@ -101,10 +101,15 @@ export function InteractivePhoto({
             setTransformed((prev) => !prev);
           }
         }}
-        className="shape-editorial relative aspect-[4/5] w-full cursor-pointer overflow-hidden focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent)]"
+        className="shape-editorial editorial-shadow-photo relative aspect-[4/5] w-full cursor-pointer overflow-hidden focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent)]"
         style={{
           backgroundColor: "var(--surface)",
-          border: "3px solid var(--ink)",
+          transform: hovering
+            ? `perspective(900px) rotateY(${((coords.x - 180) / 180) * 5}deg) rotateX(${-((coords.y - 220) / 220) * 5}deg)`
+            : "perspective(900px) rotateY(0deg) rotateX(0deg)",
+          transition: hovering
+            ? "transform 100ms ease-out"
+            : "transform 360ms cubic-bezier(0.16, 1, 0.3, 1)",
         }}
       >
         {/* Base Photo */}
