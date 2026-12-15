@@ -7,6 +7,8 @@ import {
 } from "@/lib/data";
 import { PortfolioShell } from "@/components/PortfolioShell";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const [profile, skills, socials, experiences, projects] = await Promise.all([
     getProfile(),

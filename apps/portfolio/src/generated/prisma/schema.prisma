@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Profile {
+  id             Int      @id @default(1)
+  name           String
+  githubUsername String
+  major          String
+  campus         String
+  bio            String
+  status         String
+  photoUrl       String?
+  lastUpdatedAt  DateTime @default(now())
+}
+
+model PrivateCv {
+  id               Int      @id @default(1)
+  birthDate        String
+  phone            String
+  address          String
+  personalEmail    String
+  cvAccessCodeHash String
+  updatedAt        DateTime @updatedAt
+}
+
+model Skill {
+  id        String   @id
+  name      String
+  slug      String   @unique
+  logoUrl   String?
+  percent   Float
+  sessions  Int
+  lastDelta Float
+  level     String
+  updatedAt DateTime
+  order     Int
+}
+
+model SocialLink {
+  id       String @id
+  platform String
+  label    String
+  url      String
+  order    Int
+}
+
+model Experience {
+  id          String  @id
+  role        String
+  company     String
+  type        String
+  start       String
+  end         String?
+  description String
+  order       Int     @default(0)
+}
+
+model GithubProject {
+  id        String  @id
+  name      String
+  summary   String
+  problem   String
+  stackJson String
+  repoUrl   String
+  demoUrl   String?
+  stars     Int
+  updatedAt String
+  order     Int     @default(0)
+}

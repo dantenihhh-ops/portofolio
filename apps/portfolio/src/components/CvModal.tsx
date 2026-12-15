@@ -14,7 +14,10 @@ interface CvModalProps {
 export function CvModal({ open, lastUpdatedAt, onClose }: CvModalProps) {
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{
+    type: "error" | "success";
+    text: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -30,29 +33,58 @@ export function CvModal({ open, lastUpdatedAt, onClose }: CvModalProps) {
     };
   }, [open, onClose]);
 
-  const requestCv = async (payload: { code: string | null }) => {
+  const requestCv = async (mode: "private" | "public") => {
     setLoading(true);
     setNotice(null);
     try {
+      const payload =
+        mode === "private"
+          ? { mode: "private" as const, code: code.trim() }
+          : { mode: "public" as const };
+
       const res = await fetch("/api/cv", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = (await res.json().catch(() => null)) as {
-        error?: string;
-        message?: string;
-      } | null;
+
       if (!res.ok) {
-        setNotice(
-          data?.error ??
-            "Generator PDF belum aktif. Silakan coba lagi setelah backend terhubung."
-        );
-      } else {
-        setNotice(data?.message ?? "CV PDF siap diunduh.");
+        const data = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        setNotice({
+          type: "error",
+          text: data?.error ?? "Gagal memproses permintaan CV PDF.",
+        });
+        return;
       }
+
+      const blob = await res.blob();
+      const disposition = res.headers.get("Content-Disposition") ?? "";
+      const match = /filename="([^"]+)"/i.exec(disposition);
+      const filename = match?.[1] ?? "CV-Portofolio.pdf";
+
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+
+      setNotice({
+        type: "success",
+        text:
+          mode === "private"
+            ? "CV PDF lengkap (dengan data privat) berhasil diunduh."
+            : "CV PDF versi publik berhasil diunduh.",
+      });
     } catch {
-      setNotice("Gagal menghubungi server generator CV.");
+      setNotice({
+        type: "error",
+        text: "Gagal menghubungi server generator CV.",
+      });
     } finally {
       setLoading(false);
     }
@@ -60,7 +92,7 @@ export function CvModal({ open, lastUpdatedAt, onClose }: CvModalProps) {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    void requestCv({ code: code.trim() || null });
+    void requestCv("private");
   };
 
   return (
@@ -175,12 +207,15 @@ export function CvModal({ open, lastUpdatedAt, onClose }: CvModalProps) {
                   role="status"
                   className="shape-btn p-3.5 text-xs font-medium leading-relaxed sm:text-sm"
                   style={{
-                    backgroundColor: "var(--surface-3)",
-                    color: "var(--text)",
-                    border: "1px solid var(--accent)",
+                    backgroundColor:
+                      notice.type === "error"
+                        ? "#960F14"
+                        : "#1E5E3A",
+                    color: "#FFFFFF",
+                    border: "1px solid var(--line)",
                   }}
                 >
-                  {notice}
+                  {notice.text}
                 </div>
               )}
 
@@ -205,7 +240,7 @@ export function CvModal({ open, lastUpdatedAt, onClose }: CvModalProps) {
                 <button
                   type="button"
                   disabled={loading}
-                  onClick={() => void requestCv({ code: null })}
+                  onClick={() => void requestCv("public")}
                   className="shape-btn inline-flex items-center justify-center px-5 py-3 text-sm font-semibold disabled:opacity-50"
                   style={{
                     backgroundColor: "var(--surface-2)",
