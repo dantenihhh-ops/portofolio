@@ -18,6 +18,14 @@ export interface SyncResult {
   summary: string;
 }
 
+export interface GithubSyncResult {
+  ok: boolean;
+  statusCode: number;
+  synced: number;
+  source: string;
+  summary: string;
+}
+
 function normalizeLevel(level: string): SkillSyncItem["level"] {
   if (level === "Menengah" || level === "Lanjut") return level;
   return "Dasar";
@@ -179,6 +187,82 @@ export async function syncProfileToPortfolio(): Promise<SyncResult> {
   }
 
   return res;
+}
+
+export async function syncGithubProjectsOnPortfolio(): Promise<GithubSyncResult> {
+  const endpoint = "/api/github/sync";
+  const url = `${PORTFOLIO_URL}${endpoint}`;
+  let statusCode = 503;
+  let ok = false;
+  let synced = 0;
+  let source = "offline";
+  let summary = "Portofolio tidak terjangkau (offline) — gagal sync repo GitHub";
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        [SYNC_HEADER]: SYNC_SECRET,
+      },
+      body: JSON.stringify({ triggeredBy: "learn-hub" }),
+      signal: controller.signal,
+      cache: "no-store",
+    });
+    clearTimeout(timer);
+    statusCode = res.status;
+
+    const rawText = await res.text().catch(() => "");
+    let parsed: Record<string, unknown> | null = null;
+    try {
+      parsed = rawText ? (JSON.parse(rawText) as Record<string, unknown>) : null;
+    } catch {
+      parsed = null;
+    }
+
+    if (res.ok) {
+      ok = true;
+      if (typeof parsed?.synced === "number") synced = parsed.synced;
+      else if (typeof parsed?.count === "number") synced = parsed.count;
+      else if (Array.isArray(parsed?.projects)) synced = parsed.projects.length;
+
+      if (typeof parsed?.source === "string" && parsed.source.trim()) {
+        source = parsed.source.trim();
+      } else {
+        source = "top-repos";
+      }
+
+      summary =
+        typeof parsed?.summary === "string" && parsed.summary.trim()
+          ? parsed.summary.trim()
+          : `${synced} repo GitHub tersinkron (${source})`;
+    } else {
+      const errMsg =
+        (typeof parsed?.error === "string" && parsed.error) ||
+        (typeof parsed?.message === "string" && parsed.message) ||
+        rawText.slice(0, 80);
+      source = "error";
+      summary = `Portofolio merespons ${res.status}${errMsg ? `: ${errMsg}` : ""}`;
+    }
+  } catch {
+    statusCode = 503;
+    ok = false;
+    synced = 0;
+    source = "offline";
+    summary = "Portofolio tidak terjangkau (offline) — gagal sync repo GitHub";
+  }
+
+  await prisma.syncLog.create({
+    data: {
+      endpoint,
+      statusCode,
+      summary,
+    },
+  });
+
+  return { ok, statusCode, synced, source, summary };
 }
 
 export async function pushAllToPortfolio() {

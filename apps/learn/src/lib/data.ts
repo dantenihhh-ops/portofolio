@@ -239,6 +239,8 @@ export async function getDiscoveryData(): Promise<{
         materi: row.materiTag,
         duration: typeof meta.duration === "string" ? meta.duration : "0:45",
         tone,
+        url: row.url || undefined,
+        channel: typeof meta.channel === "string" ? meta.channel : undefined,
       });
     } else if (row.kind === "playlist") {
       playlists.push({
@@ -262,6 +264,7 @@ export async function getDiscoveryData(): Promise<{
         time: row.scheduledLabel || "07:00",
         tag,
         materi: typeof meta.materi === "string" ? meta.materi : tag === "materi" ? row.materiTag : undefined,
+        url: row.url || (typeof meta.url === "string" ? meta.url : undefined),
       });
     }
   }

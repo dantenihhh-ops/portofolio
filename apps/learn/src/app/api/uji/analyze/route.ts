@@ -32,6 +32,9 @@ export async function POST(req: Request) {
     return NextResponse.json({
       ok: true,
       meta,
+      transcriptSource: meta.transcriptSource,
+      transcriptChars: meta.transcriptChars,
+      transcriptLang: meta.transcriptLang,
       exam: result.exam,
       recommendedMateriId: result.recommendedMateriId,
       difficulty: result.difficulty,

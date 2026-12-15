@@ -42,6 +42,16 @@ export function DiscoveryView({ shorts: initialShorts, playlists: initialPlaylis
       const res = await fetch("/api/discovery/refresh", { method: "POST" });
       const data = (await res.json()) as {
         ok?: boolean;
+        shortsCount?: number;
+        playlistsCount?: number;
+        newsCount?: number;
+        liveSources?: string[];
+        counts?: {
+          shortsCount: number;
+          playlistsCount: number;
+          newsCount: number;
+          liveSources?: string[];
+        };
         shorts?: ShortVideo[];
         playlists?: PlaylistSuggestion[];
         news?: NewsItem[];
@@ -51,7 +61,12 @@ export function DiscoveryView({ shorts: initialShorts, playlists: initialPlaylis
         if (data.playlists) setPlaylists(data.playlists);
         if (data.news) setNews(data.news);
         setMateriFilter("Semua");
-        toast("Feed Discovery berhasil disegarkan", "emerald");
+        const sCount = data.shortsCount ?? data.counts?.shortsCount ?? data.shorts?.length ?? 0;
+        const pCount = data.playlistsCount ?? data.counts?.playlistsCount ?? data.playlists?.length ?? 0;
+        const nCount = data.newsCount ?? data.counts?.newsCount ?? data.news?.length ?? 0;
+        const sources = data.liveSources ?? data.counts?.liveSources ?? [];
+        const modeLabel = sources.length > 0 ? "live" : "kurasi lokal";
+        toast(`Disegarkan: ${sCount} video, ${pCount} playlist, ${nCount} berita (${modeLabel})`, "emerald");
       } else {
         toast("Gagal menyegarkan Discovery", "coral");
       }
@@ -118,7 +133,7 @@ export function DiscoveryView({ shorts: initialShorts, playlists: initialPlaylis
         {/* Grid Video Pendek (>=15 kartu) */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredShorts.map((video, idx) => {
-            const sampleYt = `https://www.youtube.com/watch?v=${SAMPLE_VIDEO_IDS[idx % SAMPLE_VIDEO_IDS.length]}`;
+            const targetUrl = video.url || `https://www.youtube.com/watch?v=${SAMPLE_VIDEO_IDS[idx % SAMPLE_VIDEO_IDS.length]}`;
             return (
               <motion.article
                 key={video.id}
@@ -133,7 +148,7 @@ export function DiscoveryView({ shorts: initialShorts, playlists: initialPlaylis
                     <span className="rounded-full bg-[#111318] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white">
                       {video.platform}
                     </span>
-                    <span className="rounded-md bg-[#111318] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
+                    <span className="truncate rounded-md bg-[#111318] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
                       {video.duration}
                     </span>
                   </div>
@@ -149,10 +164,13 @@ export function DiscoveryView({ shorts: initialShorts, playlists: initialPlaylis
                       {video.materi}
                     </Chip>
                     <h3 className="text-sm font-bold leading-snug text-ink">{video.title}</h3>
+                    {video.channel && (
+                      <p className="mt-1 font-mono text-[11px] text-muted">{video.channel}</p>
+                    )}
                   </div>
 
                   <Link
-                    href={`/uji?url=${encodeURIComponent(sampleYt)}`}
+                    href={`/uji?url=${encodeURIComponent(targetUrl)}`}
                     className="mt-4 inline-flex items-center justify-between rounded-full border border-line bg-panel px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-cobalt hover:bg-cobalt hover:text-white"
                   >
                     <span>Uji pemahaman</span>
@@ -272,7 +290,18 @@ export function DiscoveryView({ shorts: initialShorts, playlists: initialPlaylis
                   </div>
                   <span className="font-mono text-[11px] text-muted">Edisi {item.time}</span>
                 </div>
-                <h3 className="text-base font-bold leading-snug text-ink">{item.title}</h3>
+                {item.url ? (
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block text-base font-bold leading-snug text-ink transition-colors hover:text-cobalt"
+                  >
+                    {item.title} ↗
+                  </a>
+                ) : (
+                  <h3 className="text-base font-bold leading-snug text-ink">{item.title}</h3>
+                )}
                 <p className="mt-1.5 text-xs leading-relaxed text-muted">{item.summary}</p>
               </Card>
             ))}

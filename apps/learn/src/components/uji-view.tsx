@@ -180,6 +180,11 @@ export function UjiView({ exam: initialExam, evaluation: initialEvaluation, init
   const [difficulty, setDifficulty] = useState<string>("Menengah");
   const [planBOpen, setPlanBOpen] = useState(false);
   const [planBNotes, setPlanBNotes] = useState("");
+  const [transcriptStatus, setTranscriptStatus] = useState<{
+    source: "youtube-captions" | "manual" | "none";
+    chars: number;
+    lang?: string;
+  } | null>(null);
 
   const [exam, setExam] = useState<ExamPackage>(initialExam);
   const [evaluation, setEvaluation] = useState<Evaluation>(initialEvaluation);
@@ -247,6 +252,14 @@ export function UjiView({ exam: initialExam, evaluation: initialEvaluation, init
         exam?: ExamPackage;
         recommendedMateriId?: string;
         difficulty?: string;
+        transcriptSource?: "youtube-captions" | "manual" | "none";
+        transcriptChars?: number;
+        transcriptLang?: string;
+        meta?: {
+          transcriptSource?: "youtube-captions" | "manual" | "none";
+          transcriptChars?: number;
+          transcriptLang?: string;
+        };
       };
       if (!res.ok || !data.ok || !data.exam) {
         toast(data.error ?? "Gagal menyusun paket uji.", "coral");
@@ -255,6 +268,13 @@ export function UjiView({ exam: initialExam, evaluation: initialEvaluation, init
       setExam(data.exam);
       if (data.recommendedMateriId) setDetectedMateriId(data.recommendedMateriId);
       if (data.difficulty) setDifficulty(data.difficulty);
+      const tSource = data.transcriptSource ?? data.meta?.transcriptSource ?? "none";
+      const tChars = data.transcriptChars ?? data.meta?.transcriptChars ?? 0;
+      const tLang = data.transcriptLang ?? data.meta?.transcriptLang;
+      setTranscriptStatus({ source: tSource, chars: tChars, lang: tLang });
+      if (tSource === "none") {
+        setPlanBOpen(true);
+      }
       setMcqAnswers({});
       setShortAnswers({});
       setCaseExplanation("");
@@ -516,6 +536,28 @@ export function UjiView({ exam: initialExam, evaluation: initialEvaluation, init
               >
                 Gunakan tautan contoh YouTube
               </button>
+            </div>
+          )}
+
+          {/* Status Transkrip Otomatis / Manual */}
+          {transcriptStatus && (
+            <div
+              className={cn(
+                "flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-2.5 text-xs font-semibold",
+                transcriptStatus.source === "youtube-captions"
+                  ? "border-emerald bg-emerald-soft text-emerald"
+                  : transcriptStatus.source === "manual"
+                    ? "border-cobalt bg-cobalt-soft text-cobalt"
+                    : "border-amber bg-amber-soft text-amber",
+              )}
+            >
+              <span>
+                {transcriptStatus.source === "youtube-captions"
+                  ? `Transkrip YouTube otomatis diambil (${transcriptStatus.chars} karakter · ${transcriptStatus.lang ?? "auto"})`
+                  : transcriptStatus.source === "manual"
+                    ? "Menggunakan catatan manual (Rencana B)"
+                    : "Subtitle otomatis tidak tersedia — isi Rencana B agar soal lebih akurat"}
+              </span>
             </div>
           )}
 

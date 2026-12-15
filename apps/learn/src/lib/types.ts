@@ -96,6 +96,8 @@ export interface ShortVideo {
   materi: string;
   duration: string;
   tone: Materi["tone"];
+  url?: string;
+  channel?: string;
 }
 
 export interface PlaylistSuggestion {
@@ -118,6 +120,7 @@ export interface NewsItem {
   time: string;
   tag: "materi" | "ai" | "teknologi";
   materi?: string;
+  url?: string;
 }
 
 export interface Conversation {

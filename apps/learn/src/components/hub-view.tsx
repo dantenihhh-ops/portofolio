@@ -152,6 +152,12 @@ export function HubView({
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPhotoKey, setSavingPhotoKey] = useState<PhotoSlotKey | null>(null);
   const [downloadingCv, setDownloadingCv] = useState(false);
+  const [syncingGithub, setSyncingGithub] = useState(false);
+  const [githubSyncInfo, setGithubSyncInfo] = useState<{
+    synced: number;
+    source: string;
+    summary: string;
+  } | null>(null);
 
   const photoInputRefs = useRef<Record<PhotoSlotKey, HTMLInputElement | null>>({
     photoUrl: null,
@@ -249,6 +255,48 @@ export function HubView({
       toast("Gagal menghubungi server Hub", "coral");
     } finally {
       setSavingProfile(false);
+    }
+  };
+
+  const handleSyncGithub = async () => {
+    if (syncingGithub) return;
+    setSyncingGithub(true);
+    try {
+      const res = await fetch("/api/hub/github-sync", { method: "POST" });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        result?: {
+          ok: boolean;
+          statusCode: number;
+          synced: number;
+          source: string;
+          summary: string;
+        };
+        logs?: SyncLogLine[];
+      };
+      if (data.logs) setSyncLog(data.logs);
+      if (res.ok && data.ok && data.result) {
+        setGithubSyncInfo({
+          synced: data.result.synced,
+          source: data.result.source,
+          summary: data.result.summary,
+        });
+        const sourceLabel = data.result.source === "topic" ? "topic portfolio" : data.result.source;
+        toast(
+          `Berhasil sync ${data.result.synced} repo GitHub (sumber: ${sourceLabel})`,
+          "emerald",
+        );
+      } else {
+        toast(
+          data.result?.summary ?? data.error ?? "Gagal menyinkronkan repo GitHub ke Portofolio",
+          data.result?.statusCode === 503 ? "amber" : "coral",
+        );
+      }
+    } catch {
+      toast("Gagal menghubungi endpoint sync GitHub", "coral");
+    } finally {
+      setSyncingGithub(false);
     }
   };
 
@@ -618,6 +666,41 @@ export function HubView({
               </div>
             );
           })}
+        </div>
+      </Card>
+
+      {/* Kartu Repositori GitHub Pilihan */}
+      <Card className="space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-muted">
+              Integrasi GitHub → Portofolio
+            </p>
+            <h2 className="text-lg font-bold text-ink">Repositori GitHub Pilihan</h2>
+            <p className="max-w-2xl text-xs leading-relaxed text-muted">
+              Menarik repositori publik dari akun{" "}
+              <span className="rounded-md bg-panel px-1.5 py-0.5 font-mono font-semibold text-ink">
+                @{profile.githubUsername || "dantenihhh-ops"}
+              </span>{" "}
+              ke Website Portofolio. Repo bertag topic{" "}
+              <span className="rounded-md bg-cobalt-soft px-1.5 py-0.5 font-mono font-semibold text-cobalt">
+                portfolio
+              </span>{" "}
+              diprioritaskan; jika belum ada, otomatis mengambil repo teratas (<span className="font-mono">top-repos</span>).
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {githubSyncInfo && (
+              <Chip className="bg-emerald-soft text-emerald font-mono">
+                {githubSyncInfo.synced} repo · {githubSyncInfo.source}
+              </Chip>
+            )}
+            <Button type="button" variant="primary" disabled={syncingGithub} onClick={handleSyncGithub}>
+              <IconSync size={16} />
+              {syncingGithub ? "Menyinkronkan GitHub…" : "Sync Proyek GitHub ↻"}
+            </Button>
+          </div>
         </div>
       </Card>
 

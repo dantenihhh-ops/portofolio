@@ -131,13 +131,20 @@ export async function analyzeVideoAndBuildExam(
   allMateri: Pick<Materi, "id" | "name" | "slug" | "percent" | "tone">[],
   requestedMateriId: string | "auto",
 ): Promise<AnalyzeResult> {
-  const combinedText = `${meta.title} ${meta.author ?? ""} ${meta.notes} ${meta.url}`;
+  const transcriptText = meta.transcript || meta.notes || "";
+  const combinedText = `${meta.title} ${meta.author ?? ""} ${transcriptText} ${meta.url}`;
   const localDetect = detectTopicMixLocal(combinedText, allMateri, requestedMateriId);
 
   const client = getClient();
   if (client) {
     try {
       const materiNames = allMateri.map((m) => `${m.name} (id:${m.id}, ${m.percent}%)`).join(", ");
+      const transcriptMetaLabel =
+        meta.transcriptSource === "youtube-captions"
+          ? `Transkrip YouTube otomatis (${meta.transcriptLang ?? "auto"}, ${meta.transcriptChars} karakter)`
+          : meta.transcriptSource === "manual"
+            ? `Catatan Manual Rencana B (${meta.transcriptChars} karakter)`
+            : "Tidak tersedia";
       const completion = await client.chat.completions.create({
         model: AI_MODEL,
         temperature: 0.4,
@@ -153,7 +160,8 @@ export async function analyzeVideoAndBuildExam(
 Judul: ${meta.title}
 Platform: ${meta.platform}
 Channel: ${meta.author ?? "-"}
-Catatan/Transkrip Rencana B: ${meta.notes || "(tidak ada)"}
+Sumber Transkrip: ${transcriptMetaLabel}
+Transkrip / Catatan: ${transcriptText || "(tidak ada)"}
 Daftar Materi User: ${materiNames}
 Materi dipilih user: ${requestedMateriId}
 
@@ -230,7 +238,7 @@ Kembalikan JSON tepat dengan struktur:
     recommendation: secondary
       ? `Video "${meta.title}" dominan ${primary} (${localDetect.topicMix[0].percent}%) dengan konteks ${secondary} (${localDetect.topicMix[1].percent}%). Sesi utama dicatat ke ${primary}.`
       : `Video "${meta.title}" berfokus penuh pada ${primary} tingkat ${localDetect.difficulty}.`,
-    questions: buildLocalQuestions(primary, meta.title, meta.notes),
+    questions: buildLocalQuestions(primary, meta.title, transcriptText),
     caseStudy: buildLocalCaseStudy(primary, lang, meta.title),
     terminal: buildLocalTerminal(primary, lang),
   };
